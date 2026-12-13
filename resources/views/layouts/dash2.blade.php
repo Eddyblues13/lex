@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $settings->site_name }} | @yield('title')</title>
     <meta name="description"
@@ -11,84 +11,11 @@
     <link rel="shortcut icon" href="{{ asset('storage/app/public/' . $settings->favicon) }}" />
 
 
-    <!-- Initial theme colors setup (before anything else loads) -->
-    <script>
-        // Set CSS theme variables - these match our Tailwind theme
-        document.documentElement.style.setProperty('--primary-color', '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color : "#0ea5e9" }}');
-        document.documentElement.style.setProperty('--primary-color-dark', '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_dark : "#0369a1" }}');
-        document.documentElement.style.setProperty('--primary-color-light', '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_light : "#38bdf8" }}');
-        document.documentElement.style.setProperty('--primary-color-lightest', '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_light : "#bae6fd" }}');
-        document.documentElement.style.setProperty('--secondary-color', '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color : "#14b8a6" }}');
-        document.documentElement.style.setProperty('--secondary-color-dark', '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_dark : "#0f766e" }}');
-        document.documentElement.style.setProperty('--secondary-color-light', '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_light : "#2dd4bf" }}');
-        document.documentElement.style.setProperty('--accent-color', '#ec4899');
-        document.documentElement.style.setProperty('--text-color', '{{ isset($appearanceSettings) ? $appearanceSettings->text_color : "#111827" }}');
-        document.documentElement.style.setProperty('--bg-color', '{{ isset($appearanceSettings) ? $appearanceSettings->bg_color : "#f9fafb" }}');
-        document.documentElement.style.setProperty('--sidebar-bg-color', '{{ isset($appearanceSettings) ? $appearanceSettings->sidebar_bg_color : "#1e293b" }}');
-        document.documentElement.style.setProperty('--sidebar-text-color', '{{ isset($appearanceSettings) ? $appearanceSettings->sidebar_text_color : "#ffffff" }}');
-        document.documentElement.style.setProperty('--card-bg-color', '{{ isset($appearanceSettings) ? $appearanceSettings->card_bg_color : "#ffffff" }}');
-    </script>
-
-    <!-- Tailwind CSS with custom color variables -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_light : "#f0f9ff" }}',
-                            100: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_light : "#e0f2fe" }}',
-                            200: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_light : "#bae6fd" }}',
-                            300: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_light : "#7dd3fc" }}',
-                            400: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_light : "#38bdf8" }}',
-                            500: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color : "#0ea5e9" }}',
-                            600: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color : "#0284c7" }}',
-                            700: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_dark : "#0369a1" }}',
-                            800: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_dark : "#075985" }}',
-                            900: '{{ isset($appearanceSettings) ? $appearanceSettings->primary_color_dark : "#0c4a6e" }}',
-                        },
-                        secondary: {
-                            50: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_light : "#f0fdfa" }}',
-                            100: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_light : "#ccfbf1" }}',
-                            200: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_light : "#99f6e4" }}',
-                            300: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_light : "#5eead4" }}',
-                            400: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_light : "#2dd4bf" }}',
-                            500: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color : "#14b8a6" }}',
-                            600: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color : "#0d9488" }}',
-                            700: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_dark : "#0f766e" }}',
-                            800: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_dark : "#115e59" }}',
-                            900: '{{ isset($appearanceSettings) ? $appearanceSettings->secondary_color_dark : "#134e4a" }}',
-                        },
-                        accent: {
-                            50: '#fdf2f8',
-                            100: '#fce7f3',
-                            200: '#fbcfe8',
-                            300: '#f9a8d4',
-                            400: '#f472b6',
-                            500: '#ec4899',
-                            600: '#db2777',
-                            700: '#be185d',
-                            800: '#9d174d',
-                            900: '#831843',
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                    }
-                }
-            }
-        }
-    </script>
+    @include('partials.portal-theme', ['includeAccent' => true])
 
     @if(isset($appearanceSettings) && $appearanceSettings->custom_css)
     <style>
-        {
-             ! ! $appearanceSettings->custom_css  ! !
-        }
+        {!! $appearanceSettings->custom_css !!}
     </style>
     @endif
 
@@ -140,7 +67,21 @@
         }
 
         body {
-            font-family: "Graphik", sans-serif;
+            font-family: "Graphik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color, #f2f6f5);
+            color: var(--text-color, #141f1b);
+            overflow-wrap: break-word;
+        }
+        [x-cloak] {
+            display: none !important;
+        }
+        /* Keep Google Translate widget offscreen while using the inline header pill */
+        .gtranslate_wrapper {
+            position: fixed !important;
+            left: -9999px !important;
+            top: -9999px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
         }
     </style>
 
@@ -232,7 +173,7 @@
             height: 20px;
             border-radius: 50%;
             background: linear-gradient(45deg, var(--primary-color-light), var(--primary-color-dark));
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 15px rgba(1, 102, 70, 0.45);
             animation: pulse 1s ease-in-out infinite alternate;
         }
 
@@ -307,7 +248,7 @@
     @laravelPWA
 </head>
 
-<body class="bg-gray-50">
+<body class="bg-[#f2f6f5] text-[#141f1b]" style="background-color: var(--bg-color, #f2f6f5); color: var(--text-color, #141f1b);">
     <!-- Modern Page Loader -->
     <div class="page-loading active">
         <div class="page-loading-inner">
@@ -325,14 +266,14 @@
     </div>
 
 
-    <div class="gtranslate_wrapper"></div>
+    <div class="gtranslate_wrapper" aria-hidden="true"></div>
     <script>
-        window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper","switcher_horizontal_position":"right","switcher_vertical_position":"top","alt_flags":{"en":"usa","pt":"brazil","es":"colombia","fr":"quebec"}}
+        window.gtranslateSettings = {"default_language":"en","detect_browser_language":false,"wrapper_selector":".gtranslate_wrapper","switcher_horizontal_position":"right","switcher_vertical_position":"top","alt_flags":{"en":"usa","pt":"brazil","es":"colombia","fr":"quebec"}}
     </script>
     <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
 
     <!-- Main Layout -->
-    <div class="flex h-screen overflow-hidden"
+    <div class="flex h-screen h-dvh overflow-hidden"
         x-data="{sidebarOpen: false, mobileMenuOpen: false, userDropdownOpen: false, notificationsOpen: false}">
         <!-- Sidebar - Desktop -->
         <div class="hidden md:flex md:w-64 md:flex-col bg-white h-full border-r border-gray-200 shadow-sm">
@@ -359,7 +300,7 @@
                                 0, 1));
                                 @endphp
                                 <div
-                                    class="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center text-white font-bold border-2 border-primary-100">
+                                    class="h-10 w-10 rounded-full bg-primary-600 flex items-center justify-center text-white font-bold border-2 border-primary-100">
                                     {{ $initials }}
                                 </div>
                                 @endif
@@ -424,24 +365,24 @@
                     <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Main Menu</p>
 
                     <a href="{{ route('dashboard') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('dashboard') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('dashboard') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="home"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('dashboard') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('dashboard') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Dashboard
                     </a>
 
                     <a href="{{ route('accounthistory') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('accounthistory') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('accounthistory') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="activity"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('accounthistory') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('accounthistory') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Transactions
                     </a>
 
                     <!-- Cards Menu Item -->
                     <a href="{{ route('cards') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('cards*') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('cards*') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="credit-card"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('cards*') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('cards*') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Cards
                     </a>
 
@@ -450,63 +391,63 @@
 
 
                     <a href="{{ route('internationaltransfer') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('internationaltransfer') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('internationaltransfer') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="globe"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('internationaltransfer') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('internationaltransfer') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Bank Transfer
                     </a>
 
                     <a href="{{ route('deposits') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('deposits') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('deposits') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="download"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('deposits') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('deposits') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Deposit
                     </a>
 
                     <!-- Cheque Deposit Link -->
                     <a href="{{ route('cheque.deposit') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('cheque.deposit') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('cheque.deposit') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="file-text"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('cheque.deposit') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('cheque.deposit') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Cheque Deposit
                     </a>
 
                     <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Services</p>
 
                     <a href="{{ route('loan') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('loan') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('loan') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="credit-card"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('loan') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('loan') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Loan Request
                     </a>
 
                     <a href="{{ route('irs-refund') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('irs-refund*') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('irs-refund*') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="receipt"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('irs-refund*') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('irs-refund*') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         IRS Tax Refund
                     </a>
 
                     <a href="{{ route('veiwloan') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('veiwloan') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('veiwloan') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="history"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('veiwloan') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('veiwloan') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Loan History
                     </a>
 
                     <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Account</p>
 
                     <a href="{{ route('profile') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('profile') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('profile') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="settings"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('profile') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('profile') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Settings
                     </a>
 
                     <a href="{{ route('support') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('support') ? 'bg-primary-50 text-black border-l-4 border-primary-500 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('support') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="help-circle"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('support') ? 'text-black' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-5 w-5 {{ request()->routeIs('support') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Support Ticket
                     </a>
                 </nav>
@@ -527,45 +468,54 @@
         <!-- Main Content Area -->
         <div class="flex flex-col flex-1 overflow-hidden">
             <!-- Top Header -->
-            <header class="bg-white shadow-sm z-20">
-                <div class="flex items-center justify-between px-4 py-3">
-                    <!-- Mobile: Logo + Menu button -->
+            <header class="bg-white border-b border-gray-200/80 z-20">
+                <div class="relative flex items-center justify-between px-4 sm:px-6 py-3 min-h-[56px]">
+                    <!-- Mobile: Menu button -->
                     <div class="flex items-center md:hidden">
                         <button @click="sidebarOpen = false; mobileMenuOpen = !mobileMenuOpen" type="button"
-                            class="text-gray-500 hover:text-gray-600 focus:outline-none" aria-label="Toggle menu">
-                            <i data-lucide="menu" class="h-6 w-6"></i>
+                            class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -ml-2 text-[#141f1b] hover:bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors"
+                            aria-label="Toggle menu">
+                            <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
                         </button>
-                        <a href="/" class="ml-4">
-                            <img src="{{ asset('storage/app/public/'.$settings->logo)}}" alt="Logo" class="h-8 w-auto">
-                        </a>
                     </div>
 
-                    <!-- Desktop: Current Date & Time + Search bar -->
+                    <!-- Mobile Center: Flag / Language Selector Pill -->
+                    <div class="absolute left-1/2 -translate-x-1/2 md:hidden">
+                        @include('partials.language-pill')
+                    </div>
+
+                    <!-- Desktop: Current Date -->
                     <div class="hidden md:flex md:flex-1 md:items-center">
                         <div class="text-sm text-gray-600 flex items-center">
-                            <i data-lucide="calendar" class="h-4 w-4 mr-2 text-gray-400"></i>
+                            <i data-lucide="calendar" class="h-4 w-4 mr-2 text-primary-600" aria-hidden="true"></i>
                             <span>{{ now()->format('l, F j, Y') }}</span>
                         </div>
                     </div>
 
-                    <!-- Right Nav Items (Both mobile & desktop) -->
-                    <div class="flex items-center space-x-4">
+                    <!-- Right Nav Items -->
+                    <div class="flex items-center space-x-3 md:space-x-4">
+                        <!-- Desktop Language / Region Pill -->
+                        <div class="hidden md:block">
+                            @include('partials.language-pill')
+                        </div>
+
                         <!-- Balance indicator (desktop only) -->
-                        <div class="hidden md:flex items-center px-3 py-1.5 bg-primary-50 rounded-full">
-                            <i data-lucide="wallet" class="h-4 w-4 text-gray-900 mr-2"></i>
-                            <span class="text-sm font-medium text-gray-900">
-                                {{ config('currencies.'.Auth::user()->currency, '$') }}{{
-                                number_format(Auth::user()->account_bal,0, '.', ',') }}
+                        <div class="hidden md:flex items-center px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-full">
+                            <i data-lucide="wallet" class="h-4 w-4 text-primary-600 mr-2" aria-hidden="true"></i>
+                            <span class="text-sm font-medium text-primary-800 tabular-nums">
+                                {{ config('currencies.' . (Auth::user()->currency ?: 'USD'), '$') }}{{ number_format((float) Auth::user()->account_bal, 2, '.', ',') }}
                             </span>
                         </div>
 
                         <!-- Notification Bell -->
                         <div class="relative" x-data="{ notificationsOpen: false }">
                             <button @click="notificationsOpen = !notificationsOpen; userDropdownOpen = false"
-                                class="relative p-1 text-gray-500 hover:text-gray-600 focus:outline-none">
-                                <i data-lucide="bell" class="h-6 w-6"></i>
+                                type="button"
+                                aria-label="Notifications"
+                                class="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 md:mr-0 text-[#141f1b] hover:bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors">
+                                <i data-lucide="bell" class="h-6 w-6" aria-hidden="true"></i>
                                 @if(Auth::user()->unreadNotificationsCount() > 0)
-                                <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                                <span class="absolute top-2.5 right-2.5 w-2 h-2 bg-[#eab308] rounded-full ring-2 ring-white"></span>
                                 @endif
                             </button>
 
@@ -637,8 +587,8 @@
                             </div>
                         </div>
 
-                        <!-- User Profile Dropdown -->
-                        <div class="relative">
+                        <!-- User Profile Dropdown (Desktop) -->
+                        <div class="hidden md:block relative">
                             <button @click="userDropdownOpen = !userDropdownOpen; notificationsOpen = false"
                                 class="flex items-center max-w-xs text-sm rounded-full focus:outline-none"
                                 id="user-menu-button" aria-expanded="false" aria-haspopup="true">
@@ -654,7 +604,7 @@
                                 0, 1));
                                 @endphp
                                 <div
-                                    class="h-8 w-8 rounded-full bg-primary-100 text-white flex items-center justify-center font-semibold border-2 border-gray-200">
+                                    class="h-8 w-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-semibold border-2 border-primary-100">
                                     {{ $initials }}
                                 </div>
                                 @endif
@@ -737,11 +687,11 @@
                     @click="mobileMenuOpen = false"></div>
 
                 <!-- Popup Content - Centered Box -->
-                <div class="relative w-11/12 max-w-md bg-white rounded-2xl shadow-2xl p-5 z-50">
+                <div class="relative w-11/12 max-w-md max-h-[85dvh] overflow-y-auto bg-white rounded-2xl shadow-2xl p-5 z-50">
                     <!-- Close button -->
-                    <button type="button" class="absolute top-4 right-4 text-gray-400 hover:text-gray-500"
+                    <button type="button" aria-label="Close menu" class="absolute top-4 right-4 text-gray-400 hover:text-gray-500 min-w-[36px] min-h-[36px] flex items-center justify-center"
                         @click="mobileMenuOpen = false">
-                        <i data-lucide="x" class="h-5 w-5"></i>
+                        <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
                     </button>
 
                     <!-- User info for mobile -->
@@ -757,7 +707,7 @@
                             1));
                             @endphp
                             <div
-                                class="h-12 w-12 rounded-full bg-primary-100 text-white flex items-center justify-center font-bold border-2 border-primary-100">
+                                class="h-12 w-12 rounded-full bg-primary-600 text-white flex items-center justify-center font-bold border-2 border-primary-100">
                                 {{ $initials }}
                             </div>
                             @endif
@@ -939,7 +889,7 @@
             </div>
 
             <!-- Mobile Navigation Bar - Enhanced Design -->
-            <div class="fixed bottom-0 left-0 right-0 md:hidden z-30">
+            <div class="fixed bottom-0 left-0 right-0 md:hidden z-30" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
                 <!-- Main Navigation Bar -->
                 <div class="bg-white border-t border-gray-200 shadow-lg rounded-t-3xl mx-2 mb-1">
                     <div class="flex justify-between items-center px-6 py-3 relative">
@@ -963,9 +913,9 @@
 
                         <!-- Center Button - Floating Action Button -->
                         <div class="absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 top-0">
-                            <button @click="mobileMenuOpen = true"
-                                class="bg-gradient-to-r from-primary-600 to-primary-800 w-16 h-16 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
-                                <i data-lucide="grid" class="h-8 w-8 text-white"></i>
+                            <button type="button" @click="mobileMenuOpen = true" aria-label="Open banking menu"
+                                class="bg-gradient-to-r from-[#007d53] to-[#005f41] w-16 h-16 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
+                                <i data-lucide="grid" class="h-7 w-7 text-white" aria-hidden="true"></i>
                             </button>
                         </div>
 
@@ -991,9 +941,9 @@
             </div>
 
             <!-- Main Content -->
-            <main class="flex-1 overflow-y-auto pb-16 md:pb-0">
-                <div class="py-6">
-                    <div class="max-w-8xl mx-auto px-4 sm:px-6 md:px-8">
+            <main class="flex-1 overflow-y-auto pb-24 md:pb-6" style="scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));">
+                <div class="py-5 sm:py-6">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
                         @yield('content')
                     </div>
                 </div>
@@ -1028,13 +978,13 @@
         window.onload = function() {
             const preloader = document.querySelector('.page-loading');
             
-            // Add a slight delay to make loading animation more noticeable
+            // Remove preloader quickly after load
             setTimeout(function() {
                 preloader.classList.remove('active');
                 setTimeout(function() {
                     preloader.remove();
-                }, 500);
-            }, 800);
+                }, 350);
+            }, 200);
         };
     </script>
 
