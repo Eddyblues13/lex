@@ -42,7 +42,7 @@
         @click="langOpen = !langOpen; notificationsOpen = false; userDropdownOpen = false"
         :aria-expanded="langOpen.toString()"
         aria-label="Select language or region"
-        class="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#016646] bg-white px-3 py-1.5 text-xs font-medium text-[#141f1b] shadow-sm hover:bg-[#eef7f4] focus:outline-none focus:ring-2 focus:ring-[#016646]/30 transition-colors min-h-[34px]">
+        class="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#016646] bg-white px-3 py-1.5 text-xs font-medium text-[#141f1b] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-[#eef7f4] focus:outline-none focus:ring-2 focus:ring-[#016646]/30 transition-colors min-h-[34px]">
         <!-- US Flag -->
         <svg x-show="activeFlag === 'us'" class="w-5 h-3.5 rounded-[2px] shrink-0" viewBox="0 0 28 20" aria-hidden="true">
             <rect width="28" height="20" fill="#fff"/>

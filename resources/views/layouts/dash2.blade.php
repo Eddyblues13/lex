@@ -273,7 +273,7 @@
     <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
 
     <!-- Main Layout -->
-    <div class="flex h-screen h-dvh overflow-hidden"
+    <div class="flex min-h-screen md:h-screen md:h-dvh md:overflow-hidden"
         x-data="{sidebarOpen: false, mobileMenuOpen: false, userDropdownOpen: false, notificationsOpen: false}">
         <!-- Sidebar - Desktop -->
         <div class="hidden md:flex md:w-64 md:flex-col bg-white h-full border-r border-gray-200 shadow-sm">
@@ -468,7 +468,7 @@
         <!-- Main Content Area -->
         <div class="flex flex-col flex-1 overflow-hidden">
             <!-- Top Header -->
-            <header class="bg-white border-b border-gray-200/80 z-20">
+            <header class="bg-white border-b border-[#eceeed] z-20 sticky top-0 md:static">
                 <div class="relative flex items-center justify-between px-4 sm:px-6 py-3 min-h-[56px]">
                     <!-- Mobile: Menu button -->
                     <div class="flex items-center md:hidden">
@@ -888,61 +888,9 @@
                 </div>
             </div>
 
-            <!-- Mobile Navigation Bar - Enhanced Design -->
-            <div class="fixed bottom-0 left-0 right-0 md:hidden z-30" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-                <!-- Main Navigation Bar -->
-                <div class="bg-white border-t border-gray-200 shadow-lg rounded-t-3xl mx-2 mb-1">
-                    <div class="flex justify-between items-center px-6 py-3 relative">
-                        <a href="{{ route('dashboard') }}" class="flex flex-col items-center">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center">
-                                <i data-lucide="home"
-                                    class="h-5 w-5 {{ request()->routeIs('dashboard') ? 'text-primary-600' : 'text-gray-500' }}"></i>
-                            </div>
-                            <span
-                                class="text-xs font-medium {{ request()->routeIs('dashboard') ? 'text-primary-600' : 'text-gray-500' }}">Home</span>
-                        </a>
-
-                        <a href="{{ route('accounthistory') }}" class="flex flex-col items-center">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center">
-                                <i data-lucide="bar-chart-2"
-                                    class="h-5 w-5 {{ request()->routeIs('accounthistory') ? 'text-primary-600' : 'text-gray-500' }}"></i>
-                            </div>
-                            <span
-                                class="text-xs font-medium {{ request()->routeIs('accounthistory') ? 'text-primary-600' : 'text-gray-500' }}">Stats</span>
-                        </a>
-
-                        <!-- Center Button - Floating Action Button -->
-                        <div class="absolute left-1/2 transform -translate-x-1/2 -translate-y-1/2 top-0">
-                            <button type="button" @click="mobileMenuOpen = true" aria-label="Open banking menu"
-                                class="bg-gradient-to-r from-[#007d53] to-[#005f41] w-16 h-16 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
-                                <i data-lucide="grid" class="h-7 w-7 text-white" aria-hidden="true"></i>
-                            </button>
-                        </div>
-
-                        <a href="{{ route('cards') }}" class="flex flex-col items-center">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center">
-                                <i data-lucide="credit-card"
-                                    class="h-5 w-5 {{ request()->routeIs('cards*') ? 'text-primary-600' : 'text-gray-500' }}"></i>
-                            </div>
-                            <span
-                                class="text-xs font-medium {{ request()->routeIs('cards*') ? 'text-primary-600' : 'text-gray-500' }}">Cards</span>
-                        </a>
-
-                        <a href="{{ route('profile') }}" class="flex flex-col items-center">
-                            <div class="w-10 h-10 rounded-full flex items-center justify-center">
-                                <i data-lucide="user"
-                                    class="h-5 w-5 {{ request()->routeIs('profile') ? 'text-primary-600' : 'text-gray-500' }}"></i>
-                            </div>
-                            <span
-                                class="text-xs font-medium {{ request()->routeIs('profile') ? 'text-primary-600' : 'text-gray-500' }}">Profile</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
             <!-- Main Content -->
-            <main class="flex-1 overflow-y-auto pb-24 md:pb-6" style="scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));">
-                <div class="py-5 sm:py-6">
+            <main class="flex-1 md:overflow-y-auto pb-16 md:pb-6">
+                <div class="py-4 sm:py-6">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
                         @yield('content')
                     </div>

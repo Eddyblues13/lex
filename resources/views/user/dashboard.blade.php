@@ -126,7 +126,7 @@
     });
 @endphp
 
-<div class="max-w-3xl mx-auto space-y-6"
+<div class="max-w-3xl mx-auto"
     x-data="{
         balanceVisible: true,
         copiedAccount: false,
@@ -160,12 +160,14 @@
     @keydown.escape.window="showSendMoney = false">
 
     <!-- Alerts -->
-    <x-danger-alert />
-    <x-success-alert />
+    <div>
+        <x-danger-alert />
+        <x-success-alert />
+    </div>
 
     <!-- Greeting Header -->
-    <section>
-        <h1 class="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#141f1b] leading-snug">
+    <section class="mb-4 sm:mb-5">
+        <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#141f1b] leading-snug">
             Hi there, {{ $user->name }}!
         </h1>
         <p class="text-[13px] sm:text-sm text-[#6c7873] mt-0.5">
@@ -174,28 +176,28 @@
     </section>
 
     <!-- Emerald Account Summary Card -->
-    <section aria-label="Account summary">
-        <div class="relative overflow-hidden rounded-[20px] text-white"
-            style="background: linear-gradient(135deg, #007d53 0%, #016646 52%, #005f41 100%); box-shadow: 0 12px 28px -8px rgba(1, 102, 70, 0.35);">
+    <section class="mb-6" aria-label="Account summary">
+        <div class="relative overflow-hidden rounded-2xl text-white"
+            style="background: linear-gradient(135deg, #00855a 0%, #00724d 50%, #005b3d 100%); box-shadow: 0 10px 24px -8px rgba(0, 91, 61, 0.35);">
             <!-- Soft circular surface accents -->
-            <div class="pointer-events-none absolute -top-14 -right-12 w-52 h-52 rounded-full bg-[#007a56]/45" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute -bottom-16 -left-10 w-44 h-44 rounded-full bg-[#017d59]/35" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/[0.06]" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-white/[0.05]" aria-hidden="true"></div>
 
             <div class="relative z-10 p-5 sm:p-6">
                 <!-- Total Balance -->
                 <div>
                     <p class="text-xs sm:text-sm font-normal text-white/80">Total Balance</p>
                     <div class="mt-1 flex items-center gap-3 flex-wrap">
-                        <div x-show="balanceVisible" class="text-[32px] sm:text-[36px] font-bold tracking-tight leading-tight text-white tabular-nums">
+                        <div x-show="balanceVisible" class="text-[30px] sm:text-[34px] font-bold tracking-tight leading-tight text-white tabular-nums">
                             {{ $currencySymbol }}{{ number_format((float) $user->account_bal, 2, '.', ',') }}
                         </div>
-                        <div x-show="!balanceVisible" x-cloak class="text-[32px] sm:text-[36px] font-bold tracking-widest leading-tight text-white" aria-label="Balance hidden">
+                        <div x-show="!balanceVisible" x-cloak class="text-[30px] sm:text-[34px] font-bold tracking-widest leading-tight text-white" aria-label="Balance hidden">
                             ••••••••
                         </div>
                         <button type="button"
                             @click="toggleBalance()"
                             :aria-label="balanceVisible ? 'Hide balance' : 'Show balance'"
-                            class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
+                            class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
                             <i x-show="balanceVisible" data-lucide="eye-off" class="h-4 w-4 text-white" aria-hidden="true"></i>
                             <i x-show="!balanceVisible" x-cloak data-lucide="eye" class="h-4 w-4 text-white" aria-hidden="true"></i>
                         </button>
@@ -237,14 +239,14 @@
     </section>
 
     <!-- Quick Actions -->
-    <section aria-label="Quick Actions">
-        <h2 class="text-[17px] sm:text-lg font-bold text-[#141f1b] mb-3.5">Quick Actions</h2>
+    <section class="mb-6" aria-label="Quick Actions">
+        <h2 class="text-[16px] sm:text-lg font-bold text-[#141f1b] mb-3">Quick Actions</h2>
         <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5">
             @foreach ($quickActions as $action)
                 @if (isset($action['action']))
                     <button type="button"
                         @click="{{ $action['action'] }}"
-                        class="group bg-white rounded-2xl border border-gray-100/90 shadow-[0_2px_10px_-4px_rgba(20,31,27,0.06)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1.5 py-3.5 sm:py-4 flex flex-col items-center justify-center text-center min-h-[88px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
+                        class="group bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1 py-3 sm:py-4 flex flex-col items-center justify-center text-center min-h-[84px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
                         <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 transition-transform group-hover:scale-105"
                             style="background-color: {{ $action['bg'] }};">
                             <i data-lucide="{{ $action['icon'] }}" class="h-5 w-5" style="color: {{ $action['fg'] }};" aria-hidden="true"></i>
@@ -253,7 +255,7 @@
                     </button>
                 @else
                     <a href="{{ $action['href'] }}"
-                        class="group bg-white rounded-2xl border border-gray-100/90 shadow-[0_2px_10px_-4px_rgba(20,31,27,0.06)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1.5 py-3.5 sm:py-4 flex flex-col items-center justify-center text-center min-h-[88px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
+                        class="group bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1 py-3 sm:py-4 flex flex-col items-center justify-center text-center min-h-[84px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
                         <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 transition-transform group-hover:scale-105"
                             style="background-color: {{ $action['bg'] }};">
                             <i data-lucide="{{ $action['icon'] }}" class="h-5 w-5" style="color: {{ $action['fg'] }};" aria-hidden="true"></i>
@@ -268,7 +270,7 @@
     <!-- Recent Transactions -->
     <section aria-label="Recent Transactions">
         <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[17px] sm:text-lg font-bold text-[#141f1b]">Recent Transactions</h2>
+            <h2 class="text-[16px] sm:text-lg font-bold text-[#141f1b]">Recent Transactions</h2>
             <a href="{{ route('accounthistory') }}"
                 class="inline-flex items-center gap-0.5 text-xs sm:text-sm font-medium text-[#016646] hover:text-[#005f41] transition-colors py-1">
                 <span>View all</span>
@@ -276,10 +278,10 @@
             </a>
         </div>
 
-        <div class="bg-white rounded-2xl border border-gray-100/90 shadow-[0_2px_12px_-4px_rgba(20,31,27,0.06)] overflow-hidden divide-y divide-gray-100">
+        <div class="space-y-2.5">
             @forelse ($transactionRows as $row)
                 <a href="{{ $row->href }}"
-                    class="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 hover:bg-[#f7fbf9] transition-colors">
+                    class="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:bg-[#f7fbf9] hover:border-[#bfe5d9] transition-colors">
                     <div class="flex items-center gap-3 min-w-0">
                         <div class="w-10 h-10 rounded-full shrink-0 flex items-center justify-center"
                             style="background-color: {{ $row->isCredit ? '#e4f6ea' : '#fceaea' }};">
@@ -305,7 +307,7 @@
                     </div>
                 </a>
             @empty
-                <div class="px-6 py-10 text-center">
+                <div class="bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] px-6 py-10 text-center">
                     <div class="w-12 h-12 rounded-full bg-[#eef7f4] text-[#016646] flex items-center justify-center mx-auto mb-3">
                         <i data-lucide="inbox" class="h-6 w-6" aria-hidden="true"></i>
                     </div>
