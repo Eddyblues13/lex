@@ -72,20 +72,21 @@
         ->merge($withdrawals ?? collect())
         ->merge($deposits ?? collect())
         ->sortByDesc(function ($item) {
-            return [\Carbon\Carbon::parse($item->created_at)->timestamp, $item->id];
+            $date = $item->created_at ?? $item->updated_at ?? '1970-01-01 00:00:00';
+            return [\Carbon\Carbon::parse($date)->timestamp, $item->id];
         })
         ->take(5)
         ->values();
 
     $runningBalance = (float) ($user->account_bal ?? 0);
     $transactionRows = $allTransactions->map(function ($transaction) use (&$runningBalance) {
-        $isWithdrawalModel = isset($transaction->type);
-        $isCredit = $isWithdrawalModel ? ($transaction->type === 'Credit') : true;
-        $amount = (float) ($transaction->amount ?? 0);
+        $isWithdrawalModel = $transaction instanceof \App\Models\Withdrawal;
+        $isCredit = ($transaction->type ?? 'Credit') === 'Credit';
+        $amount = (float) str_replace(',', '', (string) ($transaction->amount ?? 0));
         $status = (string) ($transaction->status ?? '');
 
         if (isset($transaction->bal) && $transaction->bal !== null && $transaction->bal !== '') {
-            $balanceAfter = (float) $transaction->bal;
+            $balanceAfter = (float) str_replace(',', '', (string) $transaction->bal);
             $runningBalance = $isCredit ? ($balanceAfter - $amount) : ($balanceAfter + $amount);
         } else {
             $balanceAfter = $runningBalance;
@@ -117,7 +118,7 @@
             'status' => $status,
             'title' => $title,
             'category' => $category,
-            'created_at' => $transaction->created_at,
+            'created_at' => $transaction->created_at ?? $transaction->updated_at,
             'href' => $isWithdrawalModel
                 ? route('previewtransfer', ['id' => $transaction->id])
                 : route('accounthistory'),

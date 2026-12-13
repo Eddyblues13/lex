@@ -325,7 +325,7 @@
                                     <i data-lucide="check-circle" class="h-3 w-3 mr-1"></i> KYC Verified
                                 </span>
                             </div>
-                            @elseif(Auth::user()->account_verify == 'Under Review')
+                            @elseif(strtolower((string) Auth::user()->account_verify) === 'under review')
                             <div
                                 class="flex items-center justify-center py-1 rounded-md bg-yellow-50 border border-yellow-100">
                                 <span class="text-xs text-yellow-800 font-medium flex items-center">
@@ -634,7 +634,7 @@
                                             <i data-lucide="check-circle" class="h-3 w-3 mr-1"></i> Verified
                                         </span>
                                     </div>
-                                    @elseif(Auth::user()->account_verify == 'Under Review')
+                                    @elseif(strtolower((string) Auth::user()->account_verify) === 'under review')
                                     <div class="mt-2 flex items-center">
                                         <span
                                             class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-800 flex items-center">
@@ -726,7 +726,7 @@
                                     <i data-lucide="check-circle" class="h-3 w-3 mr-1"></i> Verified
                                 </span>
                             </div>
-                            @elseif(Auth::user()->account_verify == 'Under review')
+                            @elseif(strtolower((string) Auth::user()->account_verify) === 'under review')
                             <div class="mt-1">
                                 <span
                                     class="px-2 py-0.5 text-xs rounded-full bg-yellow-100 text-yellow-800 inline-flex items-center">
