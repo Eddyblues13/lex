@@ -126,7 +126,7 @@
     });
 @endphp
 
-<div class="max-w-3xl mx-auto"
+<div class="max-w-6xl mx-auto"
     x-data="{
         balanceVisible: true,
         copiedAccount: false,
@@ -166,161 +166,246 @@
     </div>
 
     <!-- Greeting Header -->
-    <section class="mb-4 sm:mb-5">
-        <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#141f1b] leading-snug">
-            Hi there, {{ $user->name }}!
-        </h1>
-        <p class="text-[13px] sm:text-sm text-[#6c7873] mt-0.5">
-            Here's what's happening with your account today.
-        </p>
+    <section class="mb-4 sm:mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+            <h1 class="text-[22px] sm:text-[26px] font-bold tracking-tight text-[#141f1b] leading-snug">
+                Hi there, {{ $user->name }}!
+            </h1>
+            <p class="text-[13px] sm:text-sm text-[#6c7873] mt-0.5">
+                Here's what's happening with your account today.
+            </p>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-3">
+            <button type="button"
+                @click="showSendMoney = true"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-[#141f1b] bg-white border border-[#dce3df] hover:bg-[#eef7f4] hover:border-[#bfe5d9] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors">
+                <i data-lucide="send" class="h-4 w-4 text-[#016646]" aria-hidden="true"></i>
+                <span>Transfer</span>
+            </button>
+            <a href="{{ route('deposits') }}"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-[#016646] hover:bg-[#005b3d] shadow-sm transition-colors">
+                <i data-lucide="plus" class="h-4 w-4" aria-hidden="true"></i>
+                <span>Deposit Funds</span>
+            </a>
+        </div>
     </section>
 
-    <!-- Emerald Account Summary Card -->
-    <section class="mb-6" aria-label="Account summary">
-        <div class="relative overflow-hidden rounded-2xl text-white"
-            style="background: linear-gradient(135deg, #00855a 0%, #00724d 50%, #005b3d 100%); box-shadow: 0 10px 24px -8px rgba(0, 91, 61, 0.35);">
-            <!-- Soft circular surface accents -->
-            <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/[0.06]" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-white/[0.05]" aria-hidden="true"></div>
+    <!-- Primary Row: Emerald Balance Card + Quick Actions (stacked on phone, 2-col aligned on laptop) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6 items-stretch">
+        <!-- Emerald Account Summary Card -->
+        <section class="lg:col-span-5 flex" aria-label="Account summary">
+            <div class="relative overflow-hidden rounded-2xl text-white w-full flex flex-col justify-between"
+                style="background: linear-gradient(135deg, #00855a 0%, #00724d 50%, #005b3d 100%); box-shadow: 0 10px 24px -8px rgba(0, 91, 61, 0.35);">
+                <!-- Soft circular surface accents -->
+                <div class="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/[0.06]" aria-hidden="true"></div>
+                <div class="pointer-events-none absolute -bottom-14 -left-10 w-40 h-40 rounded-full bg-white/[0.05]" aria-hidden="true"></div>
 
-            <div class="relative z-10 p-5 sm:p-6">
-                <!-- Total Balance -->
-                <div>
-                    <p class="text-xs sm:text-sm font-normal text-white/80">Total Balance</p>
-                    <div class="mt-1 flex items-center gap-3 flex-wrap">
-                        <div x-show="balanceVisible" class="text-[30px] sm:text-[34px] font-bold tracking-tight leading-tight text-white tabular-nums">
-                            {{ $currencySymbol }}{{ number_format((float) $user->account_bal, 2, '.', ',') }}
+                <div class="relative z-10 p-5 sm:p-6 flex-1 flex flex-col justify-between">
+                    <!-- Total Balance -->
+                    <div>
+                        <p class="text-xs sm:text-sm font-normal text-white/80">Total Balance</p>
+                        <div class="mt-1 flex items-center gap-3 flex-wrap">
+                            <div x-show="balanceVisible" class="text-[30px] sm:text-[34px] font-bold tracking-tight leading-tight text-white tabular-nums">
+                                {{ $currencySymbol }}{{ number_format((float) $user->account_bal, 2, '.', ',') }}
+                            </div>
+                            <div x-show="!balanceVisible" x-cloak class="text-[30px] sm:text-[34px] font-bold tracking-widest leading-tight text-white" aria-label="Balance hidden">
+                                ••••••••
+                            </div>
+                            <button type="button"
+                                @click="toggleBalance()"
+                                :aria-label="balanceVisible ? 'Hide balance' : 'Show balance'"
+                                class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
+                                <i x-show="balanceVisible" data-lucide="eye-off" class="h-4 w-4 text-white" aria-hidden="true"></i>
+                                <i x-show="!balanceVisible" x-cloak data-lucide="eye" class="h-4 w-4 text-white" aria-hidden="true"></i>
+                            </button>
                         </div>
-                        <div x-show="!balanceVisible" x-cloak class="text-[30px] sm:text-[34px] font-bold tracking-widest leading-tight text-white" aria-label="Balance hidden">
-                            ••••••••
+                    </div>
+
+                    <!-- Account Number -->
+                    <div class="mt-4">
+                        <p class="text-xs sm:text-sm font-normal text-white/75">Account Number</p>
+                        <div class="mt-0.5 flex items-center gap-2.5">
+                            <span class="text-base sm:text-lg font-semibold tracking-wider text-white tabular-nums">
+                                {{ $user->usernumber }}
+                            </span>
+                            <button type="button"
+                                @click="copyAccountNumber('{{ $user->usernumber }}')"
+                                aria-label="Copy account number"
+                                class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
+                                <i x-show="!copiedAccount" data-lucide="copy" class="h-3.5 w-3.5 text-white" aria-hidden="true"></i>
+                                <i x-show="copiedAccount" x-cloak data-lucide="check" class="h-3.5 w-3.5 text-white" aria-hidden="true"></i>
+                            </button>
+                            <span x-show="copiedAccount" x-cloak x-transition
+                                class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/20 text-white">
+                                Copied
+                            </span>
                         </div>
-                        <button type="button"
-                            @click="toggleBalance()"
-                            :aria-label="balanceVisible ? 'Hide balance' : 'Show balance'"
-                            class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
-                            <i x-show="balanceVisible" data-lucide="eye-off" class="h-4 w-4 text-white" aria-hidden="true"></i>
-                            <i x-show="!balanceVisible" x-cloak data-lucide="eye" class="h-4 w-4 text-white" aria-hidden="true"></i>
-                        </button>
                     </div>
-                </div>
 
-                <!-- Account Number -->
-                <div class="mt-4">
-                    <p class="text-xs sm:text-sm font-normal text-white/75">Account Number</p>
-                    <div class="mt-0.5 flex items-center gap-2.5">
-                        <span class="text-base sm:text-lg font-semibold tracking-wider text-white tabular-nums">
-                            {{ $user->usernumber }}
-                        </span>
-                        <button type="button"
-                            @click="copyAccountNumber('{{ $user->usernumber }}')"
-                            aria-label="Copy account number"
-                            class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-white/40">
-                            <i x-show="!copiedAccount" data-lucide="copy" class="h-3.5 w-3.5 text-white" aria-hidden="true"></i>
-                            <i x-show="copiedAccount" x-cloak data-lucide="check" class="h-3.5 w-3.5 text-white" aria-hidden="true"></i>
-                        </button>
-                        <span x-show="copiedAccount" x-cloak x-transition
-                            class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/20 text-white">
-                            Copied
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Account Type -->
-                <div class="mt-4">
-                    <p class="text-xs sm:text-sm font-normal text-white/75">Account Type</p>
-                    <div class="mt-1.5">
-                        <span class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/10">
-                            {{ $accountTypeLabel }}
-                        </span>
+                    <!-- Account Type -->
+                    <div class="mt-4">
+                        <p class="text-xs sm:text-sm font-normal text-white/75">Account Type</p>
+                        <div class="mt-1.5">
+                            <span class="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/10">
+                                {{ $accountTypeLabel }}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Quick Actions -->
-    <section class="mb-6" aria-label="Quick Actions">
-        <h2 class="text-[16px] sm:text-lg font-bold text-[#141f1b] mb-3">Quick Actions</h2>
-        <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5">
-            @foreach ($quickActions as $action)
-                @if (isset($action['action']))
-                    <button type="button"
-                        @click="{{ $action['action'] }}"
-                        class="group bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1 py-3 sm:py-4 flex flex-col items-center justify-center text-center min-h-[84px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 transition-transform group-hover:scale-105"
-                            style="background-color: {{ $action['bg'] }};">
-                            <i data-lucide="{{ $action['icon'] }}" class="h-5 w-5" style="color: {{ $action['fg'] }};" aria-hidden="true"></i>
-                        </div>
-                        <span class="text-[11px] sm:text-xs font-medium text-[#141f1b] leading-tight">{{ $action['label'] }}</span>
-                    </button>
-                @else
-                    <a href="{{ $action['href'] }}"
-                        class="group bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1 py-3 sm:py-4 flex flex-col items-center justify-center text-center min-h-[84px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
-                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 transition-transform group-hover:scale-105"
-                            style="background-color: {{ $action['bg'] }};">
-                            <i data-lucide="{{ $action['icon'] }}" class="h-5 w-5" style="color: {{ $action['fg'] }};" aria-hidden="true"></i>
-                        </div>
-                        <span class="text-[11px] sm:text-xs font-medium text-[#141f1b] leading-tight">{{ $action['label'] }}</span>
-                    </a>
-                @endif
-            @endforeach
-        </div>
-    </section>
+        <!-- Quick Actions -->
+        <section class="lg:col-span-7 flex flex-col" aria-label="Quick Actions">
+            <h2 class="text-[16px] sm:text-lg font-bold text-[#141f1b] mb-3 lg:hidden">Quick Actions</h2>
+            <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5 lg:flex-1 lg:auto-rows-fr">
+                @foreach ($quickActions as $action)
+                    @if (isset($action['action']))
+                        <button type="button"
+                            @click="{{ $action['action'] }}"
+                            class="group bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1 py-3 sm:py-4 flex flex-col items-center justify-center text-center min-h-[84px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 transition-transform group-hover:scale-105"
+                                style="background-color: {{ $action['bg'] }};">
+                                <i data-lucide="{{ $action['icon'] }}" class="h-5 w-5" style="color: {{ $action['fg'] }};" aria-hidden="true"></i>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-medium text-[#141f1b] leading-tight">{{ $action['label'] }}</span>
+                        </button>
+                    @else
+                        <a href="{{ $action['href'] }}"
+                            class="group bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:shadow-md hover:border-[#bfe5d9] active:scale-[0.98] transition-all px-1 py-3 sm:py-4 flex flex-col items-center justify-center text-center min-h-[84px] sm:min-h-[96px] focus:outline-none focus:ring-2 focus:ring-[#016646]/30">
+                            <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 transition-transform group-hover:scale-105"
+                                style="background-color: {{ $action['bg'] }};">
+                                <i data-lucide="{{ $action['icon'] }}" class="h-5 w-5" style="color: {{ $action['fg'] }};" aria-hidden="true"></i>
+                            </div>
+                            <span class="text-[11px] sm:text-xs font-medium text-[#141f1b] leading-tight">{{ $action['label'] }}</span>
+                        </a>
+                    @endif
+                @endforeach
+            </div>
+        </section>
+    </div>
 
-    <!-- Recent Transactions -->
-    <section aria-label="Recent Transactions">
-        <div class="flex items-center justify-between mb-3">
-            <h2 class="text-[16px] sm:text-lg font-bold text-[#141f1b]">Recent Transactions</h2>
-            <a href="{{ route('accounthistory') }}"
-                class="inline-flex items-center gap-0.5 text-xs sm:text-sm font-medium text-[#016646] hover:text-[#005f41] transition-colors py-1">
-                <span>View all</span>
-                <i data-lucide="chevron-right" class="h-4 w-4" aria-hidden="true"></i>
-            </a>
-        </div>
+    <!-- Secondary Row: Recent Transactions + Desktop Account Overview -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Recent Transactions -->
+        <section class="lg:col-span-8" aria-label="Recent Transactions">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-[16px] sm:text-lg font-bold text-[#141f1b]">Recent Transactions</h2>
+                <a href="{{ route('accounthistory') }}"
+                    class="inline-flex items-center gap-0.5 text-xs sm:text-sm font-medium text-[#016646] hover:text-[#005f41] transition-colors py-1">
+                    <span>View all</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4" aria-hidden="true"></i>
+                </a>
+            </div>
 
-        <div class="space-y-2.5">
-            @forelse ($transactionRows as $row)
-                <a href="{{ $row->href }}"
-                    class="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:bg-[#f7fbf9] hover:border-[#bfe5d9] transition-colors">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-full shrink-0 flex items-center justify-center"
-                            style="background-color: {{ $row->isCredit ? '#e4f6ea' : '#fceaea' }};">
-                            <i data-lucide="{{ $row->isCredit ? 'arrow-down-left' : 'arrow-up-right' }}"
-                                class="h-4 w-4"
-                                style="color: {{ $row->isCredit ? '#178651' : '#b46d71' }};"
-                                aria-hidden="true"></i>
+            <div class="space-y-2.5">
+                @forelse ($transactionRows as $row)
+                    <a href="{{ $row->href }}"
+                        class="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:bg-[#f7fbf9] hover:border-[#bfe5d9] transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full shrink-0 flex items-center justify-center"
+                                style="background-color: {{ $row->isCredit ? '#e4f6ea' : '#fceaea' }};">
+                                <i data-lucide="{{ $row->isCredit ? 'arrow-down-left' : 'arrow-up-right' }}"
+                                    class="h-4 w-4"
+                                    style="color: {{ $row->isCredit ? '#178651' : '#b46d71' }};"
+                                    aria-hidden="true"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-[#141f1b] truncate">{{ $row->title }}</p>
+                                <p class="text-xs text-[#788580] mt-0.5 truncate">
+                                    {{ $row->category }} &bull; {{ \Carbon\Carbon::parse($row->created_at)->format('M j, g:i A') }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold text-[#141f1b] truncate">{{ $row->title }}</p>
-                            <p class="text-xs text-[#788580] mt-0.5 truncate">
-                                {{ $row->category }} &bull; {{ \Carbon\Carbon::parse($row->created_at)->format('M j, g:i A') }}
+                        <div class="text-right shrink-0">
+                            <p class="text-sm font-semibold tabular-nums {{ $row->isCredit ? 'text-[#016646]' : 'text-[#dc2626]' }}">
+                                {{ $row->isCredit ? '+' : '-' }}{{ $currencySymbol }}{{ number_format($row->amount, 2, '.', ',') }}
+                            </p>
+                            <p class="text-[11px] sm:text-xs text-[#788580] mt-0.5 tabular-nums">
+                                Bal: {{ $currencySymbol }}{{ number_format($row->balanceAfter, 2, '.', ',') }}
                             </p>
                         </div>
+                    </a>
+                @empty
+                    <div class="bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] px-6 py-10 text-center">
+                        <div class="w-12 h-12 rounded-full bg-[#eef7f4] text-[#016646] flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="inbox" class="h-6 w-6" aria-hidden="true"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-[#141f1b]">No transactions yet</p>
+                        <p class="text-xs text-[#6c7873] mt-1 mb-4">Your recent account activity will appear here.</p>
+                        <a href="{{ route('deposits') }}"
+                            class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-medium text-white bg-[#016646] hover:bg-[#005f41] transition-colors">
+                            Make a deposit
+                        </a>
                     </div>
-                    <div class="text-right shrink-0">
-                        <p class="text-sm font-semibold tabular-nums {{ $row->isCredit ? 'text-[#016646]' : 'text-[#dc2626]' }}">
-                            {{ $row->isCredit ? '+' : '-' }}{{ $currencySymbol }}{{ number_format($row->amount, 2, '.', ',') }}
-                        </p>
-                        <p class="text-[11px] sm:text-xs text-[#788580] mt-0.5 tabular-nums">
-                            Bal: {{ $currencySymbol }}{{ number_format($row->balanceAfter, 2, '.', ',') }}
-                        </p>
-                    </div>
+                @endforelse
+            </div>
+        </section>
+
+        <!-- Account Overview (Desktop / Laptop only) -->
+        <aside class="hidden lg:block lg:col-span-4" aria-label="Account overview">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-lg font-bold text-[#141f1b]">Account Overview</h2>
+                <a href="{{ route('profile') }}"
+                    class="inline-flex items-center gap-0.5 text-sm font-medium text-[#016646] hover:text-[#005f41] transition-colors py-1">
+                    <span>Settings</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4" aria-hidden="true"></i>
                 </a>
-            @empty
-                <div class="bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] px-6 py-10 text-center">
-                    <div class="w-12 h-12 rounded-full bg-[#eef7f4] text-[#016646] flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="inbox" class="h-6 w-6" aria-hidden="true"></i>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-[#e6ebe8] shadow-[0_1px_3px_rgba(0,0,0,0.03)] p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-[#e4f6ea] flex items-center justify-center">
+                            <i data-lucide="shield-check" class="h-4 w-4 text-[#178651]" aria-hidden="true"></i>
+                        </div>
+                        <span class="text-sm text-[#6c7873]">Account Status</span>
                     </div>
-                    <p class="text-sm font-semibold text-[#141f1b]">No transactions yet</p>
-                    <p class="text-xs text-[#6c7873] mt-1 mb-4">Your recent account activity will appear here.</p>
-                    <a href="{{ route('deposits') }}"
-                        class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-medium text-white bg-[#016646] hover:bg-[#005f41] transition-colors">
-                        Make a deposit
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium {{ strtolower((string) $user->account_status) === 'active' ? 'bg-[#e4f6ea] text-[#016646]' : 'bg-amber-50 text-amber-700' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ strtolower((string) $user->account_status) === 'active' ? 'bg-[#178651]' : 'bg-amber-500' }}"></span>
+                        {{ ucfirst($user->account_status ?: 'Active') }}
+                    </span>
+                </div>
+
+                <div class="border-t border-[#eef1ef] pt-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-[#dff2ee] flex items-center justify-center">
+                            <i data-lucide="gauge" class="h-4 w-4 text-[#1a6550]" aria-hidden="true"></i>
+                        </div>
+                        <span class="text-sm text-[#6c7873]">Transfer Limit</span>
+                    </div>
+                    <span class="text-sm font-semibold text-[#141f1b] tabular-nums">
+                        {{ $currencySymbol }}{{ number_format((float) ($user->limit ?? 0), 2, '.', ',') }}
+                    </span>
+                </div>
+
+                <div class="border-t border-[#eef1ef] pt-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-[#fef2e2] flex items-center justify-center">
+                            <i data-lucide="clock" class="h-4 w-4 text-[#d6a034]" aria-hidden="true"></i>
+                        </div>
+                        <span class="text-sm text-[#6c7873]">Pending Volume</span>
+                    </div>
+                    <span class="text-sm font-semibold text-[#141f1b] tabular-nums">
+                        {{ $currencySymbol }}{{ number_format((float) (($total_deposited_pending ?? 0) + ($total_withdrawal_pending ?? 0)), 2, '.', ',') }}
+                    </span>
+                </div>
+
+                <div class="border-t border-[#eef1ef] pt-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-[#edefee] flex items-center justify-center">
+                            <i data-lucide="credit-card" class="h-4 w-4 text-[#66726e]" aria-hidden="true"></i>
+                        </div>
+                        <span class="text-sm text-[#6c7873]">Virtual Cards</span>
+                    </div>
+                    <a href="{{ route('cards') }}" class="text-sm font-semibold text-[#016646] hover:text-[#005f41]">
+                        {{ isset($cards) ? count($cards) : 0 }} {{ (isset($cards) && count($cards) === 1) ? 'Card' : 'Cards' }} &rarr;
                     </a>
                 </div>
-            @endforelse
-        </div>
-    </section>
+            </div>
+        </aside>
+    </div>
 
     <!-- Transfer Options Modal -->
     <div x-show="showSendMoney"

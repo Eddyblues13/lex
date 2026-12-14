@@ -277,17 +277,17 @@
         x-data="{sidebarOpen: false, mobileMenuOpen: false, userDropdownOpen: false, notificationsOpen: false}">
         <!-- Sidebar - Desktop -->
         <div class="hidden md:flex md:w-64 md:flex-col bg-white h-full border-r border-gray-200 shadow-sm">
-            <div class="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
+            <div class="flex flex-col flex-grow pt-4 pb-3 overflow-y-auto">
                 <!-- Logo -->
-                <div class="flex items-center justify-center flex-shrink-0 px-4 mb-6">
+                <div class="flex items-center justify-center flex-shrink-0 px-4 mb-3">
                     <a href="/" class="flex items-center">
-                        <img src="{{ asset('storage/app/public/'.$settings->logo)}}" alt="Logo" class="h-10 w-auto">
+                        <img src="{{ asset('storage/app/public/'.$settings->logo)}}" alt="Logo" class="h-9 w-auto">
                     </a>
                 </div>
 
                 <!-- User Info Card - Desktop Sidebar -->
-                <div class="px-4 mb-6">
-                    <div class="bg-gray-50 rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="px-4 mb-3">
+                    <div class="bg-gray-50 rounded-xl p-3 shadow-sm border border-gray-100">
                         <div class="flex items-center mb-3">
                             <div class="flex-shrink-0 mr-3">
                                 @if(!empty(Auth::user()->profile_photo_path))
@@ -361,93 +361,91 @@
                 </div>
 
                 <!-- Menu Items -->
-                <nav class="flex-1 px-4 space-y-1">
-                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Main Menu</p>
+                <nav class="flex-1 px-4 space-y-0.5">
+                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-2 mb-1">Main Menu</p>
 
                     <a href="{{ route('dashboard') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('dashboard') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('dashboard') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="home"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('dashboard') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('dashboard') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Dashboard
                     </a>
 
                     <a href="{{ route('accounthistory') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('accounthistory') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('accounthistory') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="activity"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('accounthistory') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('accounthistory') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Transactions
                     </a>
 
                     <!-- Cards Menu Item -->
                     <a href="{{ route('cards') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('cards*') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('cards*') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="credit-card"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('cards*') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('cards*') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Cards
                     </a>
 
-                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Transfers</p>
-
-
+                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-2.5 mb-1">Transfers</p>
 
                     <a href="{{ route('internationaltransfer') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('internationaltransfer') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('internationaltransfer') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="globe"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('internationaltransfer') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('internationaltransfer') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Bank Transfer
                     </a>
 
                     <a href="{{ route('deposits') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('deposits') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('deposits') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="download"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('deposits') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('deposits') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Deposit
                     </a>
 
                     <!-- Cheque Deposit Link -->
                     <a href="{{ route('cheque.deposit') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('cheque.deposit') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('cheque.deposit') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="file-text"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('cheque.deposit') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('cheque.deposit') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Cheque Deposit
                     </a>
 
-                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Services</p>
+                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-2.5 mb-1">Services</p>
 
                     <a href="{{ route('loan') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('loan') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('loan') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="credit-card"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('loan') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('loan') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Loan Request
                     </a>
 
                     <a href="{{ route('irs-refund') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('irs-refund*') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('irs-refund*') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="receipt"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('irs-refund*') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('irs-refund*') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         IRS Tax Refund
                     </a>
 
                     <a href="{{ route('veiwloan') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('veiwloan') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('veiwloan') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="history"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('veiwloan') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('veiwloan') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Loan History
                     </a>
 
-                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-6 mb-2">Account</p>
+                    <p class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-2.5 mb-1">Account</p>
 
                     <a href="{{ route('profile') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('profile') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('profile') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="settings"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('profile') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('profile') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Settings
                     </a>
 
                     <a href="{{ route('support') }}"
-                        class="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg {{ request()->routeIs('support') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
+                        class="flex items-center px-3 py-1.5 text-sm font-medium rounded-lg {{ request()->routeIs('support') ? 'bg-primary-50 text-primary-700 border-l-4 border-primary-600 pl-2' : 'text-gray-700 hover:bg-gray-50' }}">
                         <i data-lucide="help-circle"
-                            class="mr-3 h-5 w-5 {{ request()->routeIs('support') ? 'text-primary-600' : 'text-gray-500' }}"></i>
+                            class="mr-3 h-4 w-4 {{ request()->routeIs('support') ? 'text-primary-600' : 'text-gray-500' }}"></i>
                         Support Ticket
                     </a>
                 </nav>
@@ -889,8 +887,8 @@
             </div>
 
             <!-- Main Content -->
-            <main class="flex-1 md:overflow-y-auto pb-16 md:pb-6">
-                <div class="py-4 sm:py-6">
+            <main class="flex-1 md:overflow-y-auto pb-16 md:pb-3">
+                <div class="py-4 sm:py-5">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
                         @yield('content')
                     </div>
@@ -905,7 +903,7 @@
                         <p class="text-sm text-gray-500">© {{ date('Y') }} {{ $settings->site_name }}. All rights
                             reserved.</p>
                     </div>
-                    <div class="flex space-x-6 mt-4 md:mt-0">
+                    <div class="flex space-x-6 mt-4 md:mt-0 md:pr-28">
                         <a href="#" class="text-sm text-gray-500 hover:text-gray-700">Privacy Policy</a>
                         <a href="#" class="text-sm text-gray-500 hover:text-gray-700">Terms of Service</a>
                         <a href="{{ route('support') }}" class="text-sm text-gray-500 hover:text-gray-700">Contact
