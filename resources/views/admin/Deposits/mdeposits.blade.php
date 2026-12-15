@@ -49,6 +49,11 @@
                                                     class="btn btn-info btn-sm m-1" title="View payment screenshot">
                                                     <i class="fa fa-eye"></i>
                                                 </a>
+                                                <a href="{{ route('admin.receipt.show', ['source' => 'deposit', 'id' => $deposit->id]) }}"
+                                                    target="_blank" rel="noopener"
+                                                    class="btn btn-success btn-sm m-1" title="View official receipt">
+                                                    <i class="fa fa-file-alt"></i> Receipt
+                                                </a>
                                                 <a href="{{ url('admin/dashboard/deldeposit') }}/{{ $deposit->id }}"
                                                     class="m-1 btn btn-danger btn-sm">Delete</a>
 

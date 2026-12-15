@@ -11,6 +11,7 @@ use App\Models\Withdrawal;
 use App\Mail\NewNotification;
 use App\Traits\PingServer;
 use App\Helpers\NotificationHelper;
+use App\Helpers\ReceiptHelper;
 use Illuminate\Support\Facades\Mail;
 
 class ManageWithdrawalController extends Controller
@@ -23,34 +24,44 @@ class ManageWithdrawalController extends Controller
         $withdrawal=Withdrawal::where('id',$request->id)->first();
         $user=User::where('id',$withdrawal->user)->first();
        
-        if($request->date!=' '){
-         $created_at = $request->date;
-         
-        }else{
-         $created_at = $withdrawal->$created_at;
+        if ($request->filled('date') && trim((string) $request->date) !== '') {
+            $created_at = $request->date;
+        } else {
+            $created_at = $withdrawal->created_at ?? now();
         }
    
         if ($request->action == "Paid") {
-            Withdrawal::where('id',$request->id)
-            ->update([
-                'status' => 'Processed',
-                'created_at'=> $created_at,
-            ]);
+            $settings = Settings::where('id', '=', '1')->first();
+            $withdrawal->status = 'Processed';
+            $withdrawal->created_at = $created_at;
+            if ($withdrawal->bal === null || $withdrawal->bal === '') {
+                $withdrawal->bal = $user ? $user->account_bal : null;
+            }
+            if (empty($withdrawal->txn_id)) {
+                $withdrawal->txn_id = ReceiptHelper::generateReference($settings);
+            }
+            $withdrawal->save();
 
             // Create notification for successful withdrawal
             NotificationHelper::create(
                 $user,
-                'Your withdrawal request of ' . $withdrawal->amount . ' via ' . $withdrawal->payment_mode . ' has been processed and approved.',
-                'Withdrawal Approved',
+                'Your transfer request of ' . $withdrawal->amount . ' via ' . $withdrawal->payment_mode . ' has been processed and approved.',
+                'Transfer Approved',
                 'success',
                 'check-circle',
-                route('withdrawalsdeposits')
+                route('previewtransfer', ['id' => $withdrawal->id])
             );
 
-            $settings=Settings::where('id', '=', '1')->first();
-            $message = "This is to inform you that your transfer request of $settings->currency$withdrawal->amount  to  $withdrawal->accountname  have approved.";
+            $receipt = ReceiptHelper::buildFromWithdrawal($withdrawal, $user, $settings);
+            $emailSent = ReceiptHelper::sendReceiptEmail(
+                $user,
+                $receipt,
+                'Successful Transfer Receipt [' . $receipt['amount_formatted'] . ']'
+            );
 
-            Mail::to($user->email)->send(new NewNotification($message, 'Successful Transfer', $user->name));
+            return redirect()->route('mwithdrawals')
+                ->with('success', 'Action Sucessful! Official transfer receipt generated.')
+                ->with('generated_receipt', ReceiptHelper::sessionPayload('withdrawal', $withdrawal, $user, $emailSent, $settings));
         }elseif($request->action == "Pending"){
             Withdrawal::where('id',$request->id)
             ->update([

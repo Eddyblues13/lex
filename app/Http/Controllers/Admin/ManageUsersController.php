@@ -34,6 +34,7 @@ use App\Models\Kyc;
 use App\Traits\PingServer;
 use Illuminate\Support\Facades\Mail;
 use App\Helpers\NotificationHelper;
+use App\Helpers\ReceiptHelper;
 
 class ManageUsersController extends Controller
 {
@@ -112,6 +113,9 @@ class ManageUsersController extends Controller
         ]);
 
         // Make sure we have a valid plan and user
+        $generatedReceiptPayload = null;
+        $loanTx = null;
+
         if ($plan && $plan->user) {
             // Get the user who owns this loan
             $user = User::find($plan->user);
@@ -128,7 +132,7 @@ class ManageUsersController extends Controller
                     // Only credit the account if it hasn't been credited before
                     if ($plan->active != "Processed") {
                         // Update user account balance
-                        $user->account_bal += $plan->amount;
+                        $user->account_bal = ReceiptHelper::parseAmount($user->account_bal) + ReceiptHelper::parseAmount($plan->amount);
                         $user->save();
 
                         // Create transaction record
@@ -138,6 +142,42 @@ class ManageUsersController extends Controller
                             'amount' => $plan->amount,
                             'type' => "Loan Credit",
                         ]);
+
+                        $settings = Settings::where('id', '1')->first();
+                        $fullName = trim(implode(' ', array_filter([
+                            $user->name ?? '',
+                            $user->middlename ?? '',
+                            $user->lastname ?? '',
+                        ]))) ?: ($user->username ?? 'Account Holder');
+
+                        $loanTx = new Withdrawal();
+                        $loanTx->amount = ReceiptHelper::parseAmount($plan->amount);
+                        $loanTx->payment_mode = 'Loan Disbursement';
+                        $loanTx->Description = 'Approved Loan Disbursement';
+                        $loanTx->columns = 'balance';
+                        $loanTx->bal = $user->account_bal;
+                        $loanTx->type = 'Credit';
+                        $loanTx->date = \Carbon\Carbon::now();
+                        $loanTx->created_at = \Carbon\Carbon::now();
+                        $loanTx->updated_at = \Carbon\Carbon::now();
+                        $loanTx->accountname = $fullName;
+                        $loanTx->bankname = $settings->site_name ?? config('app.name');
+                        $loanTx->accountnumber = $user->usernumber;
+                        $loanTx->Accounttype = $user->accounttype;
+                        $loanTx->country = $user->country;
+                        $loanTx->bankaddress = $settings->address ?? null;
+                        $loanTx->status = 'Processed';
+                        $loanTx->user = $user->id;
+                        $loanTx->txn_id = ReceiptHelper::generateReference($settings, 'LOAN');
+                        $loanTx->save();
+
+                        $receipt = ReceiptHelper::buildFromWithdrawal($loanTx, $user, $settings);
+                        $emailSent = ReceiptHelper::sendReceiptEmail(
+                            $user,
+                            $receipt,
+                            'Loan Disbursement Receipt [' . $receipt['amount_formatted'] . ']'
+                        );
+                        $generatedReceiptPayload = ReceiptHelper::sessionPayload('withdrawal', $loanTx, $user, $emailSent, $settings);
                     }
                 }
 
@@ -170,13 +210,17 @@ class ManageUsersController extends Controller
                     $title,
                     $type,
                     $icon,
-                    route('veiwloan')
+                    $loanTx ? route('previewtransfer', ['id' => $loanTx->id]) : route('veiwloan')
                 );
             }
         }
 
-        return redirect()->back()
-            ->with('success', "Loan state changed to $status");
+        $redirect = redirect()->back()->with('success', "Loan state changed to $status");
+        if ($generatedReceiptPayload) {
+            $redirect->with('generated_receipt', $generatedReceiptPayload);
+        }
+
+        return $redirect;
     }
 
     public function viewuser($id)
@@ -185,6 +229,8 @@ class ManageUsersController extends Controller
         return view('admin.Users.userdetails', [
             'user' => $user,
             'pl' => Plans::orderByDesc('id')->get(),
+            'recentWithdrawals' => Withdrawal::where('user', $id)->orderByDesc('id')->take(12)->get(),
+            'recentDeposits' => Deposit::where('user', $id)->orderByDesc('id')->take(8)->get(),
             'title' => "Manage $user->name",
         ]);
     }
@@ -319,31 +365,35 @@ class ManageUsersController extends Controller
     //Manually Add Trading History to Users Route
     public function addHistory(Request $request)
     {
-        Tp_Transaction::create([
-            'user' => $request->user_id,
-            'plan' => $request->plan,
-            'amount' => $request->amount,
-            'type' => $request->type,
-        ]);
         $user = User::where('id', $request->user_id)->first();
-        $user_bal = $user->account_bal;
+        if (!$user) {
+            return redirect()->back()->with('message', 'User not found.');
+        }
 
-        if (isset($request['amount']) > 0) {
-            User::where('id', $request->user_id)
-                ->update([
-                    'account_bal' => $user_bal + $request->amount,
-                ]);
+        $amount = ReceiptHelper::parseAmount($request->amount);
+        if ($amount <= 0) {
+            Tp_Transaction::create([
+                'user' => $request->user_id,
+                'plan' => $request->plan,
+                'amount' => $request->amount,
+                'type' => $request->type,
+            ]);
+            return redirect()->back()->with('success', 'Action Sucessful!');
         }
-        $user_roi = $user->roi;
-        if (isset($request['type']) == "ROI") {
-            User::where('id', $request->user_id)
-                ->update([
-                    'roi' => $user_roi + $request->amount,
-                ]);
-        }
+
+        $result = ReceiptHelper::recordAdminAccountAdjustment($user, [
+            'direction' => 'Credit',
+            'target' => ($request->type === 'ROI') ? 'Profit' : 'balance',
+            'amount' => $amount,
+            'scope' => $request->type ?: 'Account Credit',
+            'description' => $request->plan ?: 'Account History Credit',
+            'tp_plan' => $request->plan ?: 'Credit',
+            'notify_email' => false,
+        ]);
 
         return redirect()->back()
-            ->with('success', 'Action Sucessful!');
+            ->with('success', 'Action Sucessful! Official receipt generated.')
+            ->with('generated_receipt', $result['session_payload']);
     }
 
 

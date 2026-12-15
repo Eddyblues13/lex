@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Admin;
 
+use App\Helpers\ReceiptHelper;
 use App\Models\Deposit;
 use App\Models\Kyc;
 use App\Models\Plans;
@@ -176,51 +177,45 @@ class ManageUsers extends Component
 
     public function topup()
     {
-        $users = DB::table('users')
-            ->whereIn('id', $this->checkrecord)
-            ->get();
-
-        foreach ($users as $user) {
-
-            $response = $this->callServer('typesystem', '/top-up', [
-                'topUpType' => $this->toptype,
-                'userBalance' => $user->account_bal,
-                'userRoi' => $user->roi,
-                'userRef' => $user->ref_bonus,
-                'userBonus' => $user->bonus,
-                'type' => $this->topcolumn,
-                'amount' => $this->topamount,
-            ]);
-
-            if ($response->failed()) {
-                return redirect()->route('manageusers')->with('message', $response['message']);
-            }
-
-            $formatResponse = json_decode($response);
-
-            if ($formatResponse->data->whatType == "Bn2r5u8x/A?D(G+KbPeShVkYp3s6v9yonus") {
-                User::where('id', $user->id)
-                    ->update([
-                        'bonus' => $formatResponse->data->bonus,
-                        'account_bal' => $formatResponse->data->accountBalance,
-                    ]);
-            } elseif ($formatResponse->data->whatType == "A?D(G+KbPeShVkYp3s6v9yB&E)H@Mc") {
-                User::where('id', $user->id)
-                    ->update([
-                        'account_bal' =>  $formatResponse->data->accountBalance,
-                    ]);
-            }
-
-            //add history
-            Tp_Transaction::create([
-                'user' => $user->id,
-                'plan' =>  $formatResponse->data->type,
-                'amount' => $this->topamount,
-                'type' => $this->topcolumn,
-            ]);
+        if (empty($this->checkrecord)) {
+            session()->flash('message', 'Please select at least one user account.');
+            return redirect()->route('manageusers');
         }
 
-        session()->flash('success', 'Action Successful');
+        $users = User::whereIn('id', $this->checkrecord)->get();
+        $settings = Settings::where('id', '1')->first();
+        $firstPayload = null;
+        $processedCount = 0;
+
+        foreach ($users as $user) {
+            try {
+                $result = ReceiptHelper::recordAdminAccountAdjustment($user, [
+                    'direction' => $this->toptype ?: 'Credit',
+                    'target' => $this->topcolumn ?: 'balance',
+                    'amount' => $this->topamount,
+                    'scope' => ($this->topcolumn === 'Bonus') ? 'Bonus Adjustment' : 'Account Adjustment',
+                    'description' => ($this->toptype === 'Debit' ? 'Admin Account Debit' : 'Admin Account Credit')
+                        . (!empty($this->topcolumn) ? ' (' . $this->topcolumn . ')' : ''),
+                    'notify_email' => false,
+                    'settings' => $settings,
+                ]);
+
+                if ($firstPayload === null) {
+                    $firstPayload = $result['session_payload'];
+                }
+                $processedCount++;
+            } catch (\InvalidArgumentException $e) {
+                session()->flash('message', $e->getMessage());
+                return redirect()->route('manageusers');
+            }
+        }
+
+        if ($firstPayload !== null) {
+            $firstPayload['batch_count'] = $processedCount;
+            session()->flash('generated_receipt', $firstPayload);
+        }
+
+        session()->flash('success', 'Action Successful! Official receipt generated.');
         return redirect()->route('manageusers');
     }
 

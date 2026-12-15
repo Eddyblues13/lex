@@ -276,6 +276,7 @@
                                                 <th>Merchant</th>
                                                 <th>Status</th>
                                                 <th>Date</th>
+                                                <th>Receipt</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -319,10 +320,15 @@
                                                         @endif
                                                     </td>
                                                     <td>{{ $transaction->transaction_date->format('M d, Y h:i A') }}</td>
+                                                    <td>
+                                                        <a href="{{ route('admin.receipt.show', ['source' => 'card', 'id' => $transaction->id]) }}" target="_blank" rel="noopener" class="btn btn-xs btn-success">
+                                                            <i class="fa fa-file-alt"></i> Receipt
+                                                        </a>
+                                                    </td>
                                                 </tr>
                                             @empty
                                                 <tr>
-                                                    <td colspan="6" class="text-center">No transactions found for this card.</td>
+                                                    <td colspan="7" class="text-center">No transactions found for this card.</td>
                                                 </tr>
                                             @endforelse
                                         </tbody>

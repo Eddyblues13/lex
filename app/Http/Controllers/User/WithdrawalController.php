@@ -8,8 +8,11 @@ use App\Models\User;
 use App\Models\Settings;
 use App\Models\User_plans;
 use App\Models\Wdmethod;
+use App\Models\Deposit;
+use App\Models\CardTransaction;
 use App\Models\Withdrawal;
 use App\Helpers\NotificationHelper;
+use App\Helpers\ReceiptHelper;
 use Illuminate\Support\Facades\Auth;
 use App\Mail\NewNotification;
 use Illuminate\Support\Facades\Mail;
@@ -635,6 +638,25 @@ if($request->code3){
 {
     // If an ID is provided in the request, we're viewing an existing transaction
     if ($request->has('id')) {
+        $source = strtolower((string) $request->query('source', 'withdrawal'));
+        $settings = Settings::where('id', '1')->first();
+
+        if ($source === 'deposit') {
+            $deposit = Deposit::where('id', $request->id)->where('user', Auth::user()->id)->first();
+            if (!$deposit) {
+                return redirect()->route('accounthistory')
+                    ->with('message', 'Transaction not found or access denied.');
+            }
+            $receipt = ReceiptHelper::buildFromDeposit($deposit, Auth::user(), $settings);
+            return view('receipts.transaction', [
+                'receipt' => $receipt,
+                'settings' => $settings,
+                'backUrl' => route('accounthistory'),
+                'backLabel' => 'Back to Transactions',
+                'downloadUrl' => route('user.receipt.download', ['source' => 'deposit', 'id' => $deposit->id]),
+            ]);
+        }
+
         $dp = Withdrawal::where('id', $request->id)->where('user', Auth::user()->id)->first();
         
         if (!$dp) {
@@ -642,10 +664,10 @@ if($request->code3){
                 ->with('message', 'Transaction not found or access denied.');
         }
         
-        $settings = Settings::where('id', '1')->first();
         $code = $dp->txn_id;
+        $receipt = ReceiptHelper::buildFromWithdrawal($dp, Auth::user(), $settings);
         
-        return view('user.preview', compact('settings', 'dp', 'code'));
+        return view('user.preview', compact('settings', 'dp', 'code', 'receipt'));
     }
 
     // Original code for processing a new transaction from session
@@ -994,6 +1016,37 @@ private function calculateStatementData($user, $transactions, $request)
 }
 
     // for front end content management
+    public function downloadReceipt(string $source, $id)
+    {
+        $normalized = strtolower(trim($source));
+        $user = Auth::user();
+        $settings = Settings::where('id', '1')->first();
+
+        if ($normalized === 'deposit') {
+            $model = Deposit::where('id', $id)->where('user', $user->id)->firstOrFail();
+        } elseif ($normalized === 'card') {
+            $model = CardTransaction::where('id', $id)->where('user_id', $user->id)->firstOrFail();
+        } else {
+            $normalized = 'withdrawal';
+            $model = Withdrawal::where('id', $id)->where('user', $user->id)->firstOrFail();
+        }
+
+        $receipt = ReceiptHelper::buildReceiptData($normalized, $model, $user, $settings);
+        $html = view('receipts.transaction', [
+            'receipt' => $receipt,
+            'settings' => $settings,
+            'forDownload' => true,
+        ])->render();
+
+        $safeRef = preg_replace('/[^A-Za-z0-9_-]+/', '-', (string) $receipt['reference']) ?: ('receipt-' . $model->id);
+        $filename = 'Receipt-' . trim($safeRef, '-') . '.html';
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
     function RandomStringGenerator($n)
     {
         $generated_string = "";

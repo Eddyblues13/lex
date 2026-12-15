@@ -12,7 +12,7 @@
                      @csrf
                      <div class="form-group">
                         <h4 class="">Amount</h4>
-                         <input class="form-control" placeholder="Enter amount" type="number" name="amount"
+                         <input class="form-control" placeholder="Enter amount" type="number" step="any" min="0.01" name="amount"
                              required>
                      </div>
                      <div class="form-group">
@@ -40,6 +40,8 @@
                         <h5 class="">Transfer Scope.</h5>
                         <select class="form-control  " name="scope" required>
                             <option value="">Select type</option>
+                            <option value="Direct Account Credit">Direct Account Credit</option>
+                            <option value="Direct Account Debit">Direct Account Debit</option>
                             <option value="International transfer">International transfer</option>
                             <option value="Local transfer">Local transfer</option>
                             <option value="Crypto Deposit">Crypto Deposit</option>
@@ -61,18 +63,18 @@
                     </div>
 
                     <div class="form-group">
-                        <h5 class="">Send Email and SMS to User</h5>
+                        <h5 class="">Send Email &amp; SMS Receipt to User</h5>
                         <select class="form-control" name="notifymailuser" type='text' >
-                        <option value='0'>No</option>
-                        <option value='1'>Yes</option>
+                        <option value='0'>No (Receipt still generated in panel &amp; user history)</option>
+                        <option value='1'>Yes (Email branded receipt &amp; SMS)</option>
                         </select>
-
-                            
-                        
                     </div>
+                     <div class="alert alert-success py-2 px-3 mb-3" style="font-size:12.5px;">
+                         <i class="fa fa-file-alt mr-1"></i> An official bank receipt with logo is automatically generated upon submission.
+                     </div>
                      <div class="form-group">
                          <input type="hidden" name="user_id" value="{{ $user->id }}">
-                         <input type="submit" class="btn btn-primary" value="Fund Account">
+                         <input type="submit" class="btn btn-primary" value="Submit &amp; Generate Receipt">
                      </div>
                  </form>
              </div>

@@ -9,6 +9,7 @@ use App\Models\CardSettings;
 use Illuminate\Http\Request;
 use App\Models\CardTransaction;
 use App\Helpers\NotificationHelper;
+use App\Helpers\ReceiptHelper;
 use App\Models\CardDeliveryRequest;
 use App\Http\Controllers\Controller;
 
@@ -170,7 +171,7 @@ class VirtualCardController extends Controller
         $card->save();
 
         // Create transaction record
-        CardTransaction::create([
+        $transaction = CardTransaction::create([
             'card_id' => $card->id,
             'user_id' => $card->user_id,
             'amount' => $request->amount,
@@ -183,6 +184,14 @@ class VirtualCardController extends Controller
             'transaction_date' => now(),
         ]);
 
+        $settings = Settings::where('id', '1')->first();
+        $receipt = ReceiptHelper::buildFromCardTransaction($transaction, $user, $settings);
+        $emailSent = ReceiptHelper::sendReceiptEmail(
+            $user,
+            $receipt,
+            'Virtual Card Top-up Receipt [' . $receipt['amount_formatted'] . ']'
+        );
+
         // Create notification
         NotificationHelper::create(
             $user,
@@ -193,7 +202,9 @@ class VirtualCardController extends Controller
             route('cards.view', $card->id)
         );
 
-        return redirect()->back()->with('success', 'Card has been topped up successfully');
+        return redirect()->back()
+            ->with('success', 'Card has been topped up successfully')
+            ->with('generated_receipt', ReceiptHelper::sessionPayload('card', $transaction, $user, $emailSent, $settings));
     }
 
     // Deduct from a card
@@ -217,7 +228,7 @@ class VirtualCardController extends Controller
         $card->save();
 
         // Create transaction record
-        CardTransaction::create([
+        $transaction = CardTransaction::create([
             'card_id' => $card->id,
             'user_id' => $card->user_id,
             'amount' => -$request->amount,
@@ -230,6 +241,14 @@ class VirtualCardController extends Controller
             'transaction_date' => now(),
         ]);
 
+        $settings = Settings::where('id', '1')->first();
+        $receipt = ReceiptHelper::buildFromCardTransaction($transaction, $user, $settings);
+        $emailSent = ReceiptHelper::sendReceiptEmail(
+            $user,
+            $receipt,
+            'Virtual Card Deduction Receipt [' . $receipt['amount_formatted'] . ']'
+        );
+
         // Create notification
         NotificationHelper::create(
             $user,
@@ -240,7 +259,9 @@ class VirtualCardController extends Controller
             route('cards.view', $card->id)
         );
 
-        return redirect()->back()->with('success', 'Amount deducted from card successfully');
+        return redirect()->back()
+            ->with('success', 'Amount deducted from card successfully')
+            ->with('generated_receipt', ReceiptHelper::sessionPayload('card', $transaction, $user, $emailSent, $settings));
     }
 
     // Delete a card

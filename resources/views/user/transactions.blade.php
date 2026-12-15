@@ -169,7 +169,7 @@
                             {{ $withdrawal->payment_mode }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {{ \Carbon\Carbon::parse($withdrawal->created_at)->toDayDateTimeString() }}
+                            {{ \Carbon\Carbon::parse($withdrawal->date ?? $withdrawal->created_at ?? $withdrawal->updated_at)->toDayDateTimeString() }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right">
                             <a href="{{ route('previewtransfer', ['id' => $withdrawal->id]) }}"
@@ -231,7 +231,7 @@
                             {{ \Carbon\Carbon::parse($withdrawal->created_at)->toDayDateTimeString() }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right">
-                            <a href="{{ route('previewtransfer', ['id' => $withdrawal->id]) }}"
+                            <a href="{{ route('previewtransfer', ['id' => $withdrawal->id, 'source' => 'deposit']) }}"
                                 class="inline-flex items-center px-2 py-1 text-xs font-medium rounded text-primary-700 hover:text-primary-800 hover:bg-primary-50 transition-colors">
                                 <i data-lucide="file-text" class="h-3.5 w-3.5 mr-1"></i>
                                 Receipt

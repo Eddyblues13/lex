@@ -84,6 +84,9 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                                                 <td>
                                                     <a href="{{ route('processwithdraw', $deposit->id) }}"
                                                         class="m-1 btn btn-info btn-sm"><i class="fa fa-eye"></i> View</a>
+                                                    <a href="{{ route('admin.receipt.show', ['source' => 'withdrawal', 'id' => $deposit->id]) }}"
+                                                        target="_blank" rel="noopener"
+                                                        class="m-1 btn btn-success btn-sm"><i class="fa fa-file-alt"></i> Receipt</a>
                                                 </td>
                                             </tr>
                                         @endforeach

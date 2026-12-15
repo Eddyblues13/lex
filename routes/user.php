@@ -152,6 +152,7 @@ Route::middleware(['auth:sanctum', 'verified', 'check.frozen'])->prefix('dashboa
 		Route::get('previewinternationaltransfer', [ViewsController::class, 'previewinternationaltransfer'])->name('previewinternationaltransfer');
 		Route::post('localtransfer', [WithdrawalController::class, 'localtransfer'])->name('localtransfer');
 		Route::get('previewtransfer', [WithdrawalController::class, 'previewtransfer'])->name('previewtransfer');
+		Route::get('receipt/{source}/{id}/download', [WithdrawalController::class, 'downloadReceipt'])->name('user.receipt.download');
 
 		// Export transactions route
 		Route::post('export-transactions', [WithdrawalController::class, 'exportTransactions'])->name('export.transactions');

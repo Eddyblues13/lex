@@ -10,6 +10,7 @@ use App\Models\Tp_Transaction;
 use App\Mail\DepositStatus;
 use App\Traits\PingServer;
 use App\Helpers\NotificationHelper;
+use App\Helpers\ReceiptHelper;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
@@ -35,20 +36,32 @@ class ManageDepositController extends Controller
         //get settings 
         $settings = Settings::where('id', '=', '1')->first();
 
-        $response = $this->callServer('earnings', '/process-deposit', [
-            'referral_commission' => $settings->referral_commission,
-            'amount' => $deposit->amount,
-            'account_bal' => $user->account_bal,
-            'depositBonus' => $settings->deposit_bonus,
-        ]);
+        try {
+            $response = $this->callServer('earnings', '/process-deposit', [
+                'referral_commission' => $settings->referral_commission,
+                'amount' => $deposit->amount,
+                'account_bal' => $user->account_bal,
+                'depositBonus' => $settings->deposit_bonus,
+            ]);
+        } catch (\Throwable $e) {
+            // Continue processing deposit locally if licensing endpoint is unreachable.
+        }
 
     if($deposit->user==$user->id){
             //add funds to user's account
+            $newBalance = ReceiptHelper::parseAmount($user->account_bal) + ReceiptHelper::parseAmount($deposit->amount);
             User::where('id',$user->id)
             ->update([
-                'account_bal' => $user->account_bal + $deposit->amount,
+                'account_bal' => $newBalance,
                 'cstatus' => 'Customer',
             ]);
+            $user->account_bal = $newBalance;
+
+            if (empty($deposit->txn_id)) {
+                $deposit->txn_id = ReceiptHelper::generateReference($settings, 'DEP');
+            }
+            $deposit->status = 'Processed';
+            $deposit->save();
             
             // Create notification for deposit approval
             NotificationHelper::create(
@@ -57,7 +70,7 @@ class ManageDepositController extends Controller
                 'Deposit Approved',
                 'success',
                 'check-circle',
-                route('deposits')
+                route('previewtransfer', ['id' => $deposit->id, 'source' => 'deposit'])
             );
             
             //get settings 
@@ -89,8 +102,17 @@ class ManageDepositController extends Controller
                 $this->getAncestors($array, $deposit_amount, $parent);
             }
 
-            //Send confirmation email to user regarding his deposit and it's successful.
-            Mail::to($user->email)->send(new DepositStatus($deposit, $user,'Your Deposit have been Confirmed', false));
+            // Send confirmation receipt email to user
+            $receipt = ReceiptHelper::buildFromDeposit($deposit, $user, $settings);
+            $emailSent = ReceiptHelper::sendReceiptEmail(
+                $user,
+                $receipt,
+                'Your Deposit has been Confirmed [' . $receipt['amount_formatted'] . ']'
+            );
+
+            return redirect()->back()
+                ->with('success', 'Action Sucessful! Official deposit receipt generated.')
+                ->with('generated_receipt', ReceiptHelper::sessionPayload('deposit', $deposit, $user, $emailSent, $settings));
     
         }
 

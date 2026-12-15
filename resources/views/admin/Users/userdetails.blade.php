@@ -282,6 +282,101 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                                     <h5>{{ \Carbon\Carbon::parse($user->created_at)->toDayDateTimeString() }}</h5>
                                 </div>
                             </div>
+
+                            @php
+                                $userSym = config('currencies.' . ($user->currency ?: 'USD'), $settings->currency ?? '$');
+                            @endphp
+                            <div class="mt-4 row">
+                                <div class="col-md-12 d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="mb-0">RECENT TRANSACTIONS &amp; GENERATED RECEIPTS</h5>
+                                    <a href="#" data-toggle="modal" data-target="#topupModal" class="btn btn-sm btn-primary">
+                                        <i class="fa fa-plus-circle"></i> Fund / Debit Account
+                                    </a>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="table-responsive border rounded">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Reference</th>
+                                                    <th>Type</th>
+                                                    <th>Amount</th>
+                                                    <th>Method / Description</th>
+                                                    <th>Status</th>
+                                                    <th>Date</th>
+                                                    <th class="text-right">Receipt</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($recentWithdrawals ?? [] as $tx)
+                                                    @php
+                                                        $txCredit = strcasecmp((string) ($tx->type ?? ''), 'Credit') === 0;
+                                                        $txAmt = (float) str_replace(',', '', (string) ($tx->amount ?? 0));
+                                                    @endphp
+                                                    <tr>
+                                                        <td><code>{{ $tx->txn_id ?: '#' . $tx->id }}</code></td>
+                                                        <td>
+                                                            <span class="badge {{ $txCredit ? 'badge-success' : 'badge-danger' }}">
+                                                                {{ $txCredit ? 'Credit' : 'Debit' }}
+                                                            </span>
+                                                        </td>
+                                                        <td><strong>{{ $userSym }}{{ number_format($txAmt, 2) }}</strong></td>
+                                                        <td>{{ $tx->payment_mode }}@if($tx->Description) &mdash; {{ \Illuminate\Support\Str::limit($tx->Description, 36) }}@endif</td>
+                                                        <td><span class="badge badge-light border">{{ $tx->status ?: 'Processed' }}</span></td>
+                                                        <td>{{ \Carbon\Carbon::parse($tx->date ?? $tx->created_at ?? $tx->updated_at)->format('M d, Y h:i A') }}</td>
+                                                        <td class="text-right text-nowrap">
+                                                            <a href="{{ route('admin.receipt.show', ['source' => 'withdrawal', 'id' => $tx->id]) }}" target="_blank" rel="noopener" class="btn btn-xs btn-info">
+                                                                <i class="fa fa-file-alt"></i> View
+                                                            </a>
+                                                            <a href="{{ route('admin.receipt.download', ['source' => 'withdrawal', 'id' => $tx->id]) }}" class="btn btn-xs btn-light border">
+                                                                <i class="fa fa-download"></i>
+                                                            </a>
+                                                            <form method="POST" action="{{ route('admin.receipt.email', ['source' => 'withdrawal', 'id' => $tx->id]) }}" style="display:inline;">
+                                                                @csrf
+                                                                <button type="submit" class="btn btn-xs btn-success" title="Email receipt to customer">
+                                                                    <i class="fa fa-envelope"></i>
+                                                                </button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                                @foreach ($recentDeposits ?? [] as $dep)
+                                                    @php
+                                                        $depAmt = (float) str_replace(',', '', (string) ($dep->amount ?? 0));
+                                                    @endphp
+                                                    <tr>
+                                                        <td><code>{{ $dep->txn_id ?: 'DEP-' . $dep->id }}</code></td>
+                                                        <td><span class="badge badge-success">Deposit</span></td>
+                                                        <td><strong>{{ $userSym }}{{ number_format($depAmt, 2) }}</strong></td>
+                                                        <td>{{ $dep->payment_mode }}@if($dep->Description) &mdash; {{ \Illuminate\Support\Str::limit($dep->Description, 36) }}@endif</td>
+                                                        <td><span class="badge badge-light border">{{ $dep->status ?: 'Pending' }}</span></td>
+                                                        <td>{{ \Carbon\Carbon::parse($dep->created_at ?? $dep->updated_at)->format('M d, Y h:i A') }}</td>
+                                                        <td class="text-right text-nowrap">
+                                                            <a href="{{ route('admin.receipt.show', ['source' => 'deposit', 'id' => $dep->id]) }}" target="_blank" rel="noopener" class="btn btn-xs btn-info">
+                                                                <i class="fa fa-file-alt"></i> View
+                                                            </a>
+                                                            <a href="{{ route('admin.receipt.download', ['source' => 'deposit', 'id' => $dep->id]) }}" class="btn btn-xs btn-light border">
+                                                                <i class="fa fa-download"></i>
+                                                            </a>
+                                                            <form method="POST" action="{{ route('admin.receipt.email', ['source' => 'deposit', 'id' => $dep->id]) }}" style="display:inline;">
+                                                                @csrf
+                                                                <button type="submit" class="btn btn-xs btn-success" title="Email receipt to customer">
+                                                                    <i class="fa fa-envelope"></i>
+                                                                </button>
+                                                            </form>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                                @if(empty($recentWithdrawals?->count()) && empty($recentDeposits?->count()))
+                                                    <tr>
+                                                        <td colspan="7" class="text-center text-muted py-3">No transactions recorded yet for this account.</td>
+                                                    </tr>
+                                                @endif
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

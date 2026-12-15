@@ -121,7 +121,7 @@
             'created_at' => $transaction->created_at ?? $transaction->updated_at,
             'href' => $isWithdrawalModel
                 ? route('previewtransfer', ['id' => $transaction->id])
-                : route('accounthistory'),
+                : route('previewtransfer', ['id' => $transaction->id, 'source' => 'deposit']),
         ];
     });
 @endphp

@@ -26,6 +26,7 @@ use App\Http\Controllers\Admin\ManageAssetController;
 use App\Http\Controllers\Admin\MembershipController;
 use App\Http\Controllers\Admin\SignalProvderController;
 use App\Http\Controllers\Admin\TopupController;
+use App\Http\Controllers\Admin\ReceiptController;
 use App\Http\Controllers\Admin\TradingAccountController;
 use App\Http\Controllers\Admin\TradingPaymentController;
 use Illuminate\Support\Facades\Route;
@@ -104,6 +105,9 @@ Route::middleware(['isadmin', '2fa'])->prefix('admin')->group(function () {
 	Route::post('dashboard/addplan', [InvPlanController::class, 'addplan'])->name('addplan');
 	Route::post('dashboard/updateplan', [InvPlanController::class, 'updateplan'])->name('updateplan');
 	Route::post('dashboard/topup', [TopupController::class, 'topup'])->name('topup');
+	Route::get('dashboard/receipt/{source}/{id}', [ReceiptController::class, 'show'])->name('admin.receipt.show');
+	Route::get('dashboard/receipt/{source}/{id}/download', [ReceiptController::class, 'download'])->name('admin.receipt.download');
+	Route::post('dashboard/receipt/{source}/{id}/email', [ReceiptController::class, 'email'])->name('admin.receipt.email');
 	Route::post('dashboard/action', [ManageUsersController::class, 'action'])->name('action');
 	Route::post('dashboard/signalaction', [ManageUsersController::class, 'signalaction'])->name('signalaction');
 	Route::post('dashboard/sendmailsingle', [ManageUsersController::class, 'sendmailtooneuser'])->name('sendmailtooneuser');
