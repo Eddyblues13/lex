@@ -76,12 +76,21 @@
             display: none !important;
         }
         /* Keep Google Translate widget offscreen while using the inline header pill */
-        .gtranslate_wrapper {
+        .gtranslate_wrapper,
+        #google_translate_element {
             position: fixed !important;
             left: -9999px !important;
             top: -9999px !important;
             opacity: 0 !important;
             pointer-events: none !important;
+        }
+        .goog-te-banner-frame.skiptranslate,
+        iframe.goog-te-banner-frame,
+        body > .skiptranslate {
+            display: none !important;
+        }
+        body {
+            top: 0px !important;
         }
     </style>
 
@@ -267,10 +276,28 @@
 
 
     <div class="gtranslate_wrapper" aria-hidden="true"></div>
+    <div id="google_translate_element" class="gtranslate_wrapper" aria-hidden="true"></div>
     <script>
-        window.gtranslateSettings = {"default_language":"en","detect_browser_language":false,"wrapper_selector":".gtranslate_wrapper","switcher_horizontal_position":"right","switcher_vertical_position":"top","alt_flags":{"en":"usa","pt":"brazil","es":"colombia","fr":"quebec"}}
+        window.gtranslateSettings = {
+            default_language: "en",
+            detect_browser_language: false,
+            wrapper_selector: ".gtranslate_wrapper"
+        };
+        function googleTranslateElementInit() {
+            if (window.google && window.google.translate && window.google.translate.TranslateElement) {
+                new window.google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+            }
+        }
+        function loadNativeGoogleTranslateFallback() {
+            if (document.getElementById('lex-gt-fallback')) return;
+            var s = document.createElement('script');
+            s.id = 'lex-gt-fallback';
+            s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+            s.async = true;
+            document.head.appendChild(s);
+        }
     </script>
-    <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer onerror="loadNativeGoogleTranslateFallback()"></script>
 
     <!-- Main Layout -->
     <div class="flex min-h-screen md:h-screen md:h-dvh md:overflow-hidden"
