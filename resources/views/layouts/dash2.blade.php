@@ -13,6 +13,15 @@
 
     @include('partials.portal-theme', ['includeAccent' => true])
 
+    <script>
+        (function () {
+            var savedTheme = localStorage.getItem('lex_theme_mode');
+            var isDark = savedTheme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        })();
+    </script>
+
     @if(isset($appearanceSettings) && $appearanceSettings->custom_css)
     <style>
         {!! $appearanceSettings->custom_css !!}
@@ -91,6 +100,100 @@
         }
         body {
             top: 0px !important;
+        }
+
+        /* Dark Mode Theme Overrides */
+        html.dark,
+        html.dark body {
+            background-color: #0b1411 !important;
+            color: #eef4f1 !important;
+        }
+        html.dark .page-loading {
+            background-color: #0b1411 !important;
+        }
+        html.dark header,
+        html.dark footer,
+        html.dark .bg-white {
+            background-color: #111d19 !important;
+        }
+        html.dark .bg-gray-50,
+        html.dark .bg-\[\#f2f6f5\],
+        html.dark .bg-\[\#f8faf9\],
+        html.dark .bg-\[\#f4faf7\] {
+            background-color: #162620 !important;
+        }
+        html.dark .bg-gray-100 {
+            background-color: #1a2d26 !important;
+        }
+        html.dark .hover\:bg-gray-50:hover,
+        html.dark .hover\:bg-gray-100:hover,
+        html.dark .hover\:bg-\[\#eef7f4\]:hover,
+        html.dark .hover\:bg-\[\#f7fbf9\]:hover {
+            background-color: #1c3029 !important;
+        }
+        html.dark .border-gray-100,
+        html.dark .border-gray-200,
+        html.dark .border-\[\#e6ebe8\],
+        html.dark .border-\[\#eceeed\],
+        html.dark .border-\[\#dce3df\],
+        html.dark .border-\[\#d6e0dc\],
+        html.dark .border-\[\#edf2ef\],
+        html.dark .border-\[\#eef1ef\],
+        html.dark .border-\[\#dce5e1\],
+        html.dark .divide-\[\#f3f6f5\] > :not([hidden]) ~ :not([hidden]) {
+            border-color: #233831 !important;
+        }
+        html.dark .text-\[\#141f1b\],
+        html.dark .text-gray-900,
+        html.dark .text-gray-800 {
+            color: #f0f6f3 !important;
+        }
+        html.dark .text-gray-700,
+        html.dark .text-gray-600,
+        html.dark .text-\[\#45544e\] {
+            color: #c1d0ca !important;
+        }
+        html.dark .text-gray-500,
+        html.dark .text-gray-400,
+        html.dark .text-\[\#6c7873\],
+        html.dark .text-\[\#788580\],
+        html.dark .text-\[\#5c6863\] {
+            color: #8fa39b !important;
+        }
+        html.dark .text-\[\#016646\]:not(.bg-\[\#016646\]) {
+            color: #34d399 !important;
+        }
+        html.dark .bg-primary-50 {
+            background-color: rgba(1, 102, 70, 0.22) !important;
+            border-color: rgba(52, 211, 153, 0.28) !important;
+        }
+        html.dark .text-primary-800,
+        html.dark .text-primary-700 {
+            color: #6ee7b7 !important;
+        }
+        html.dark .lex-status-active {
+            background-color: rgba(16, 185, 129, 0.16) !important;
+            border-color: rgba(52, 211, 153, 0.35) !important;
+            color: #6ee7b7 !important;
+        }
+        html.dark .lex-status-inactive {
+            background-color: rgba(239, 68, 68, 0.16) !important;
+            border-color: rgba(248, 113, 113, 0.35) !important;
+            color: #fca5a5 !important;
+        }
+        html.dark section[aria-label="Account summary"] * {
+            color: #ffffff !important;
+        }
+        html.dark input:not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]),
+        html.dark select,
+        html.dark textarea {
+            background-color: #162620 !important;
+            border-color: #284138 !important;
+            color: #f0f6f3 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #8fa39b !important;
         }
     </style>
 
@@ -301,7 +404,19 @@
 
     <!-- Main Layout -->
     <div class="flex min-h-screen md:h-screen md:h-dvh md:overflow-hidden"
-        x-data="{sidebarOpen: false, mobileMenuOpen: false, userDropdownOpen: false, notificationsOpen: false}">
+        x-data="{
+            sidebarOpen: false,
+            mobileMenuOpen: false,
+            userDropdownOpen: false,
+            notificationsOpen: false,
+            darkMode: document.documentElement.classList.contains('dark'),
+            toggleDarkMode() {
+                this.darkMode = !this.darkMode;
+                document.documentElement.classList.toggle('dark', this.darkMode);
+                document.documentElement.setAttribute('data-theme', this.darkMode ? 'dark' : 'light');
+                localStorage.setItem('lex_theme_mode', this.darkMode ? 'dark' : 'light');
+            }
+        }">
         <!-- Sidebar - Desktop -->
         <div class="hidden md:flex md:w-64 md:flex-col bg-white h-full border-r border-gray-200 shadow-sm">
             <div class="flex flex-col flex-grow pt-4 pb-3 overflow-y-auto">
@@ -317,15 +432,19 @@
                     <div class="bg-gray-50 rounded-xl p-3 shadow-sm border border-gray-100">
                         <div class="flex items-center mb-3">
                             <div class="flex-shrink-0 mr-3">
-                                @if(!empty(Auth::user()->profile_photo_path))
-                                <img src="{{ $settings->site_address }}/storage/app/public/photos/{{ Auth::user()->profile_photo_path }}"
-                                    alt="{{ Auth::user()->name }}"
-                                    class="h-10 w-10 rounded-full object-cover border-2 border-primary-100">
-                                @else
                                 @php
-                                $initials = strtoupper(substr(Auth::user()->name, 0, 1) . substr(Auth::user()->lastname,
-                                0, 1));
+                                    $initials = strtoupper(substr((string) Auth::user()->name, 0, 1) . substr((string) Auth::user()->lastname, 0, 1)) ?: 'U';
                                 @endphp
+                                @if(!empty(Auth::user()->profile_photo_path))
+                                <img src="{{ asset('storage/app/public/photos/' . ltrim(Auth::user()->profile_photo_path, '/')) }}"
+                                    alt="{{ Auth::user()->name }}"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                    class="h-10 w-10 rounded-full object-cover border-2 border-primary-100">
+                                <div style="display:none;"
+                                    class="h-10 w-10 rounded-full bg-primary-600 items-center justify-center text-white font-bold border-2 border-primary-100">
+                                    {{ $initials }}
+                                </div>
+                                @else
                                 <div
                                     class="h-10 w-10 rounded-full bg-primary-600 flex items-center justify-center text-white font-bold border-2 border-primary-100">
                                     {{ $initials }}
@@ -502,15 +621,15 @@
             @endphp
             <!-- Top Header -->
             <header class="bg-white border-b border-[#eceeed] z-20 sticky top-0 md:static">
-                <div class="relative flex items-center justify-between px-4 sm:px-6 py-3 min-h-[56px]">
+                <div class="relative flex items-center justify-between gap-1.5 px-3 sm:px-6 py-2.5 sm:py-3 min-h-[56px]">
                     <!-- Mobile: Menu button + Account Status Pill -->
-                    <div class="flex items-center gap-1.5 md:hidden">
+                    <div class="flex items-center gap-1 md:hidden shrink-0">
                         <button @click="sidebarOpen = false; mobileMenuOpen = !mobileMenuOpen" type="button"
-                            class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -ml-2 text-[#141f1b] hover:bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors"
+                            class="inline-flex items-center justify-center w-9 h-10 -ml-1 text-[#141f1b] hover:bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors"
                             aria-label="Toggle menu">
                             <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
                         </button>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight whitespace-nowrap {{ $headerIsActive ? 'bg-[#e4f6ea] text-[#016646] border border-[#c6ebd3]' : 'bg-[#fde8e8] text-[#9b2c2c] border border-[#fad1d1]' }}"
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-tight whitespace-nowrap {{ $headerIsActive ? 'lex-status-active bg-[#e4f6ea] text-[#016646] border border-[#c6ebd3]' : 'lex-status-inactive bg-[#fde8e8] text-[#9b2c2c] border border-[#fad1d1]' }}"
                             aria-label="Account status: {{ $headerStatusLabel }}">
                             <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $headerIsActive ? 'bg-[#16a34a]' : 'bg-[#dc2626]' }}"></span>
                             <span>{{ $headerStatusLabel }}</span>
@@ -518,7 +637,7 @@
                     </div>
 
                     <!-- Mobile Center: Flag / Language Selector Pill -->
-                    <div class="absolute left-1/2 -translate-x-1/2 md:hidden">
+                    <div class="md:hidden">
                         @include('partials.language-pill')
                     </div>
 
@@ -528,7 +647,7 @@
                             <i data-lucide="calendar" class="h-4 w-4 mr-2 text-primary-600" aria-hidden="true"></i>
                             <span>{{ now()->format('l, F j, Y') }}</span>
                         </div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap {{ $headerIsActive ? 'bg-[#e4f6ea] text-[#016646] border border-[#c6ebd3]' : 'bg-[#fde8e8] text-[#9b2c2c] border border-[#fad1d1]' }}"
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap {{ $headerIsActive ? 'lex-status-active bg-[#e4f6ea] text-[#016646] border border-[#c6ebd3]' : 'lex-status-inactive bg-[#fde8e8] text-[#9b2c2c] border border-[#fad1d1]' }}"
                             aria-label="Account status: {{ $headerStatusLabel }}">
                             <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $headerIsActive ? 'bg-[#16a34a]' : 'bg-[#dc2626]' }}"></span>
                             <span>{{ $headerStatusLabel }}</span>
@@ -536,11 +655,26 @@
                     </div>
 
                     <!-- Right Nav Items -->
-                    <div class="flex items-center space-x-3 md:space-x-4">
+                    <div class="flex items-center gap-1 sm:gap-2 md:gap-3 shrink-0">
                         <!-- Desktop Language / Region Pill -->
                         <div class="hidden md:block">
                             @include('partials.language-pill')
                         </div>
+
+                        <!-- Light / Dark Mode Toggle (Mobile & Desktop) -->
+                        <button type="button"
+                            @click="toggleDarkMode()"
+                            :aria-label="darkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+                            :title="darkMode ? 'Light mode' : 'Dark mode'"
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#141f1b] hover:bg-gray-100 border border-transparent hover:border-[#dce5e1] focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors">
+                            <svg x-show="!darkMode" class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                            </svg>
+                            <svg x-show="darkMode" x-cloak class="h-[18px] w-[18px] text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                            </svg>
+                        </button>
 
                         <!-- Balance indicator (desktop only) -->
                         <div class="hidden md:flex items-center px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-full">
@@ -551,20 +685,20 @@
                         </div>
 
                         <!-- Notification Bell -->
-                        <div class="relative" x-data="{ notificationsOpen: false }">
+                        <div class="relative">
                             <button @click="notificationsOpen = !notificationsOpen; userDropdownOpen = false"
                                 type="button"
                                 aria-label="Notifications"
-                                class="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-2 md:mr-0 text-[#141f1b] hover:bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors">
-                                <i data-lucide="bell" class="h-6 w-6" aria-hidden="true"></i>
+                                class="relative inline-flex items-center justify-center w-9 h-9 text-[#141f1b] hover:bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors">
+                                <i data-lucide="bell" class="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true"></i>
                                 @if(Auth::user()->unreadNotificationsCount() > 0)
-                                <span class="absolute top-2.5 right-2.5 w-2 h-2 bg-[#eab308] rounded-full ring-2 ring-white"></span>
+                                <span class="absolute top-2 right-2 w-2 h-2 bg-[#eab308] rounded-full ring-2 ring-white"></span>
                                 @endif
                             </button>
 
                             <!-- Notification dropdown -->
-                            <div x-show="notificationsOpen" @click.away="notificationsOpen = false"
-                                class="origin-top-right absolute right-0 mt-2 w-80 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
+                            <div x-show="notificationsOpen" x-cloak @click.away="notificationsOpen = false"
+                                class="origin-top-right absolute -right-10 sm:right-0 mt-2 w-[calc(100vw-24px)] max-w-[320px] sm:w-80 rounded-xl shadow-lg py-1 bg-white ring-1 ring-black/10 focus:outline-none z-50"
                                 x-transition:enter="transition ease-out duration-100"
                                 x-transition:enter-start="transform opacity-0 scale-95"
                                 x-transition:enter-end="transform opacity-100 scale-100"
@@ -630,32 +764,35 @@
                             </div>
                         </div>
 
-                        <!-- User Profile Dropdown (Desktop) -->
-                        <div class="hidden md:block relative">
+                        <!-- User Profile Dropdown (Mobile & Desktop) -->
+                        <div class="relative">
                             <button @click="userDropdownOpen = !userDropdownOpen; notificationsOpen = false"
-                                class="flex items-center max-w-xs text-sm rounded-full focus:outline-none"
-                                id="user-menu-button" aria-expanded="false" aria-haspopup="true">
+                                type="button"
+                                class="flex items-center max-w-xs text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-primary-600/30"
+                                id="user-menu-button" :aria-expanded="userDropdownOpen.toString()" aria-haspopup="true">
                                 <span class="sr-only">Open user menu</span>
-
-                                @if(!empty(Auth::user()->profile_photo_path))
-                                <img class="h-8 w-8 rounded-full object-cover border-2 border-gray-200"
-                                    src="{{ $settings->site_address }}/storage/app/public/photos/{{ Auth::user()->profile_photo_path }}"
-                                    alt="{{ Auth::user()->name }}">
-                                @else
                                 @php
-                                $initials = strtoupper(substr(Auth::user()->name, 0, 1) . substr(Auth::user()->lastname,
-                                0, 1));
+                                    $headerInitials = strtoupper(substr((string) Auth::user()->name, 0, 1) . substr((string) Auth::user()->lastname, 0, 1)) ?: 'U';
                                 @endphp
+                                @if(!empty(Auth::user()->profile_photo_path))
+                                <img class="h-8 w-8 rounded-full object-cover border-2 border-[#dce5e1]"
+                                    src="{{ asset('storage/app/public/photos/' . ltrim(Auth::user()->profile_photo_path, '/')) }}"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                    alt="{{ Auth::user()->name }}">
+                                <div style="display:none;"
+                                    class="h-8 w-8 rounded-full bg-primary-600 text-white items-center justify-center text-xs font-semibold border-2 border-primary-100">
+                                    {{ $headerInitials }}
+                                </div>
+                                @else
                                 <div
-                                    class="h-8 w-8 rounded-full bg-primary-600 text-white flex items-center justify-center font-semibold border-2 border-primary-100">
-                                    {{ $initials }}
+                                    class="h-8 w-8 rounded-full bg-primary-600 text-white flex items-center justify-center text-xs font-semibold border-2 border-primary-100">
+                                    {{ $headerInitials }}
                                 </div>
                                 @endif
                             </button>
 
-
                             <!-- User dropdown menu -->
-                            <div x-show="userDropdownOpen" @click.away="userDropdownOpen = false"
+                            <div x-show="userDropdownOpen" x-cloak @click.away="userDropdownOpen = false"
                                 class="origin-top-right absolute right-0 mt-2 w-48 rounded-lg shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
                                 role="menu" aria-orientation="vertical" aria-labelledby="user-menu-button" tabindex="-1"
                                 x-transition:enter="transition ease-out duration-100"
