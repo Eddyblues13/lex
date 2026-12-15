@@ -492,16 +492,29 @@
 
         <!-- Main Content Area -->
         <div class="flex flex-col flex-1 overflow-hidden">
+            @php
+                $headerFrozen = !empty(Auth::user()->account_frozen);
+                $headerRawStatus = strtolower(trim((string) (Auth::user()->account_status ?? 'inactive')));
+                $headerIsActive = !$headerFrozen && $headerRawStatus === 'active';
+                $headerStatusLabel = $headerFrozen
+                    ? 'Frozen'
+                    : ($headerIsActive ? 'Active' : ($headerRawStatus === '' || $headerRawStatus === 'inactive' ? 'Inactive' : ucfirst($headerRawStatus)));
+            @endphp
             <!-- Top Header -->
             <header class="bg-white border-b border-[#eceeed] z-20 sticky top-0 md:static">
                 <div class="relative flex items-center justify-between px-4 sm:px-6 py-3 min-h-[56px]">
-                    <!-- Mobile: Menu button -->
-                    <div class="flex items-center md:hidden">
+                    <!-- Mobile: Menu button + Account Status Pill -->
+                    <div class="flex items-center gap-1.5 md:hidden">
                         <button @click="sidebarOpen = false; mobileMenuOpen = !mobileMenuOpen" type="button"
                             class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -ml-2 text-[#141f1b] hover:bg-gray-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-600/30 transition-colors"
                             aria-label="Toggle menu">
                             <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
                         </button>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight whitespace-nowrap {{ $headerIsActive ? 'bg-[#e4f6ea] text-[#016646] border border-[#c6ebd3]' : 'bg-[#fde8e8] text-[#9b2c2c] border border-[#fad1d1]' }}"
+                            aria-label="Account status: {{ $headerStatusLabel }}">
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $headerIsActive ? 'bg-[#16a34a]' : 'bg-[#dc2626]' }}"></span>
+                            <span>{{ $headerStatusLabel }}</span>
+                        </span>
                     </div>
 
                     <!-- Mobile Center: Flag / Language Selector Pill -->
@@ -509,12 +522,17 @@
                         @include('partials.language-pill')
                     </div>
 
-                    <!-- Desktop: Current Date -->
-                    <div class="hidden md:flex md:flex-1 md:items-center">
+                    <!-- Desktop: Current Date + Account Status Pill -->
+                    <div class="hidden md:flex md:flex-1 md:items-center md:gap-3">
                         <div class="text-sm text-gray-600 flex items-center">
                             <i data-lucide="calendar" class="h-4 w-4 mr-2 text-primary-600" aria-hidden="true"></i>
                             <span>{{ now()->format('l, F j, Y') }}</span>
                         </div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap {{ $headerIsActive ? 'bg-[#e4f6ea] text-[#016646] border border-[#c6ebd3]' : 'bg-[#fde8e8] text-[#9b2c2c] border border-[#fad1d1]' }}"
+                            aria-label="Account status: {{ $headerStatusLabel }}">
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $headerIsActive ? 'bg-[#16a34a]' : 'bg-[#dc2626]' }}"></span>
+                            <span>{{ $headerStatusLabel }}</span>
+                        </span>
                     </div>
 
                     <!-- Right Nav Items -->

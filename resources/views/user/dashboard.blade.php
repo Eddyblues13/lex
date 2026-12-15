@@ -362,9 +362,17 @@
                         </div>
                         <span class="text-sm text-[#6c7873]">Account Status</span>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium {{ strtolower((string) $user->account_status) === 'active' ? 'bg-[#e4f6ea] text-[#016646]' : 'bg-amber-50 text-amber-700' }}">
-                        <span class="w-1.5 h-1.5 rounded-full {{ strtolower((string) $user->account_status) === 'active' ? 'bg-[#178651]' : 'bg-amber-500' }}"></span>
-                        {{ ucfirst($user->account_status ?: 'Active') }}
+                    @php
+                        $overviewFrozen = !empty($user->account_frozen);
+                        $overviewRawStatus = strtolower(trim((string) ($user->account_status ?? 'inactive')));
+                        $overviewIsActive = !$overviewFrozen && $overviewRawStatus === 'active';
+                        $overviewStatusLabel = $overviewFrozen
+                            ? 'Frozen'
+                            : ($overviewIsActive ? 'Active' : ($overviewRawStatus === '' || $overviewRawStatus === 'inactive' ? 'Inactive' : ucfirst($overviewRawStatus)));
+                    @endphp
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $overviewIsActive ? 'bg-[#e4f6ea] text-[#016646]' : 'bg-[#fde8e8] text-[#9b2c2c]' }}">
+                        <span class="w-1.5 h-1.5 rounded-full {{ $overviewIsActive ? 'bg-[#16a34a]' : 'bg-[#dc2626]' }}"></span>
+                        {{ $overviewStatusLabel }}
                     </span>
                 </div>
 
